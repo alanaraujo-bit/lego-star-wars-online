@@ -6,7 +6,7 @@ Ordem fixa. Cada etapa termina com README atualizado, commit e resumo (feito / p
 |---|---|---|---|
 | 1 | **Setup** | Ferramentas instaladas e validadas (`rea doctor`), backup verificado por hash, cópia de trabalho, build-alvo registrada, repositório criado | ✅ concluída (sem Cheat Engine, ver D-009) |
 | 2 | **Mapeamento estático** (REA + Ghidra) | Estruturas P1/P2 (posição, rotação, vida, personagem), update da câmera, restrição de distância, input por jogador, troca de personagem, carregamento de fase — cada um com RVA, xrefs e pseudocódigo em `research/`, separando fato de hipótese | ✅ concluída — restrição de distância não localizada no estático (vai para a etapa 3, ver `research/04-camera.md`) |
-| 3 | **Validação em runtime** (x32dbg + scanner próprio) | Achados confirmados com o jogo rodando; pointer chains e AOBs estáveis entre reinicializações | ⏳ próxima |
+| 3 | **Validação em runtime** (x32dbg + scanner próprio) | Achados confirmados com o jogo rodando; pointer chains e AOBs estáveis entre reinicializações | ⏳ em andamento — campos, controles e "parede invisível" do hub validados (`research/08`); faltam fase aberta, troca de fase/dano/troca de personagem e AOBs entre reinicializações |
 | 4 | **PoC da câmera** ⚑ | Patch reversível: sem restrição de distância, câmera segue só o jogador local com P2 longe. **Marco de validação do projeto** — se falhar, parar, documentar e propor alternativas | — |
 | 5 | **DLL do mod** | Injeção limpa (32 bits), overlay de debug (posição, câmera, conexão), arquivo de configuração, logs | — |
 | 6 | **Rede** | Host/cliente UDP, IP/código de sala, handshake por hash do exe, snapshots 20–30 Hz, interpolação, reconexão | — |

@@ -14,7 +14,7 @@ pela rede, com o PC do host autoritativo sobre o mundo.
 |---|---|
 | 1. Setup | ✅ concluída — ferramentas validadas, backup verificado, build-alvo registrada. Runtime sem Cheat Engine: x32dbg + scanner próprio (D-009) |
 | 2. Mapeamento estático (REA + Ghidra) | ✅ concluída — jogadores, input, câmera, troca de personagem e fase mapeados em `research/02`–`07`; restrição de distância não localizada no estático |
-| 3. Validação em runtime | ⏳ próxima |
+| 3. Validação em runtime | ⏳ em andamento — no hub não há trava de distância P1–P2 (paredes são cenário fora do quadro); ver `research/08-runtime-etapa3.md` |
 | 4. PoC da câmera (marco de validação) | — |
 | 5. DLL do mod | — |
 | 6. Rede | — |
@@ -52,7 +52,7 @@ O mod só conecta jogadores com este mesmo hash. Para conferir a sua cópia:
 
 ```
 src/        código do mod (DLL, rede, hooks) — a partir da etapa 4/5
-tools/      scripts de apoio (verificação da build, análise de PE, ambiente do REA, dump headless do Ghidra)
+tools/      scripts de apoio (build, PE, REA, dump do Ghidra; runtime: lswmem.py, hwbp.py, gamectl.py)
 docs/       decisões técnicas, build-alvo, guias
 research/   engenharia reversa: cada achado com RVA, xrefs, pseudocódigo e status (fato x hipótese)
 ```

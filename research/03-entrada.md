@@ -97,3 +97,9 @@ associado ao slot 1. Decisão e validação na etapa 3/5.
 - Layout completo do bloco de 0x60 bytes (eixos analógicos) — confirmar em runtime.
 - `FUN_0054ad40`: papel ainda aberto (o input→movimento está em `FUN_00416190`).
 - Qual eixo é qual em `dev+0x90..+0x93` (a câmera lê os quatro; o movimento, `+0x92/+0x93`).
+
+## Runtime (etapa 3)
+
+Ver [08-runtime-etapa3.md](08-runtime-etapa3.md): P1 = Keyboard1 (dispositivo 11, W/A/S/D), P2 entra com
+F2 no Keyboard2 (dispositivo 13, setas); teclado lido por DirectInput; eixos `dev+0x92/+0x93` e botões
+`bloco+4` confirmados.

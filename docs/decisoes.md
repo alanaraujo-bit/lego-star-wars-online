@@ -114,6 +114,10 @@ repositório no GitHub não publica binários. Por isso não foi instalado de fo
   busca por valor exato/float com tolerância, refinamento por "mudou/não mudou", varredura de ponteiros e
   verificação de AOB no processo vivo. Resultados viram texto em `research/`, reprodutíveis e versionados.
 
+Implementado na etapa 3: `tools/lswmem.py` (leitor/scanner), `tools/hwbp.py` (breakpoint de hardware pela
+API de depuração do Windows, sem x32dbg) e `tools/gamectl.py` (modo janela e entrada por script, só em
+memória do processo).
+
 Histórico: o usuário escolheu primeiro instalar manualmente, depois autorizou o download automático, que
 foi recusado pelo motivo abaixo. Isso levou à decisão final.
 

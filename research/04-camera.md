@@ -91,6 +91,10 @@ Isso é o que o PoC da etapa 4 precisa trocar (seguir só o jogador local).
 
 ## A "restrição de distância"
 
+> **Runtime (etapa 3), ver [08-runtime-etapa3.md](08-runtime-etapa3.md):** no hub, toda parada medida
+> foi colisão de cenário (mesmo ponto com P2 em lugares diferentes) e P2 se afastou livre até d ≈ 8.
+> A trava de distância entre P1 e P2 está **REFUTADA no hub**; falta testar numa fase aberta.
+
 Busca estática feita (todas sem achar código que segure P2 perto de P1):
 
 - funções que escrevem posição/velocidade (`+0x5C`/`+0x68`) **e** usam a câmera **e** os ponteiros
