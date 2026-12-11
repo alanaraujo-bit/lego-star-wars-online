@@ -183,6 +183,39 @@ repositório. No Windows, `XDG_CONFIG_HOME`/`XDG_CACHE_HOME` precisam apontar pa
 - Isto ajusta o "nunca por endereço fixo" do README: a regra vale para código; para dados, a garantia é a
   checagem da build. Se um dia suportarmos outra build (Steam), os dados também passam a AOB.
 
+## D-013 — Tradução pt-BR: sobreposição de arquivos pela DLL, sem alterar nada do jogo · ADOTADA · 2026-12-11
+
+**Problema.** O jogo não tem pt-BR: o texto vem de `STUFF\TEXT\ENGLISH.TXT` (1458 entradas) dentro do
+`GAME.DAT`, a fonte (`STARWARS_FONT_PC.FNT`) não tem `õ Õ Â Ç Ô Ê` (e `ã` reaproveita o glifo de `Ã`), e os
+créditos são `ENGLISH_CREDITS.TXT`. Os arquivos originais não podem ser modificados (D-002) nem copiados para o repositório.
+
+**Escolha.** A DLL (`src/mod/text.c`) instala um gancho na entrada de `FUN_004FA3F0` (abertura genérica de
+arquivo; prólogo `sub esp,0x104` conferido byte a byte, só roda após `game_identify`). Se existir
+`<pasta do jogo>\ptbr\<mesmo caminho>`, o argumento "caminho" é trocado por `ptbr\<caminho>`; esse nome não
+está no `.DAT`, então o motor cai no disco (é o comportamento normal dele para nomes ausentes do pak) e lê o
+arquivo solto. Tudo que a tradução precisa fica em `ptbr\stuff\text\`:
+`english.txt` (texto), `trc.csv` (mensagens de sistema, 8 idiomas em colunas; trocamos ENGLISH/AMERICAN),
+`english_credits.txt`, `starwars_font_pc.fnt` (+ duas texturas `*.dds` da fonte por precaução). Dois ganchos:
+`FUN_004FA3F0` (stream) e `FUN_004FD5D0` (carrega arquivo inteiro, usado pela fonte e pelo TRC). Os 39 textos fixos do exe
+(menu de vídeo/sair) ficam em tabelas de idioma `{id, ponteiro}` em `.data`; a DLL troca só o ponteiro (ver `exe.tsv`).
+
+**Por que assim e não outras opções.**
+- *Trocar o idioma para um "ptbr" inexistente* (apontar `0x802340` para outro nome) exigiria patch de dados e
+  não cobre créditos nem fonte; a sobreposição por caminho cobre os três com um único mecanismo.
+- *Editar o `GAME.DAT`* viola D-002 e quebra a verificação por hash (D-001).
+- *Substituir o `ENGLISH.TXT` no disco* não funciona: o motor procura primeiro no `.DAT`.
+- O mecanismo é genérico: texturas com texto (telas legais, ícones) podem ser traduzidas depois só
+  colocando o arquivo em `ptbr\` com o mesmo caminho.
+
+**Geração dos arquivos** (reprodutível, nada disso entra no repositório além das ferramentas e do texto por ID):
+`tools/lswtext.py extract` → `tools/lswtrans.py build|cbuild` (texto + créditos, a partir de
+`translation/ptbr/*.tsv`) → `tools/lswfont.py build` (compõe os glifos faltantes a partir de letra base +
+til/circunflexo/cedilha, reaproveitando células cirílicas do atlas; só blocos DXT5 tocados são reescritos) →
+`tools/install-ptbr.ps1` monta uma pasta de jogo separada (hardlinks) com a DLL e `ptbr\`.
+
+**Config.** `[text] ptbr=1` liga (padrão); `trace=1` registra no log cada caminho que o jogo abre (1× cada) e
+cada redirecionamento — usado para descobrir que arquivos o motor realmente pede (fonte, texturas).
+Sem a pasta `ptbr\` a sobreposição fica inativa e o jogo roda em inglês.
 ## D-014 — Jogador remoto movido pelo input, com correção de posição · ADOTADA · 2026-12-11
 
 Na etapa 6 o P2 local recebia posição/velocidade/direção do remoto: suave (desvio rms 0,006 u), mas
@@ -195,4 +228,3 @@ anima e executa as ações. A posição é puxada de volta à amostra interpolad
 altura, teleporte acima de 3 u), porque a física local diverge. Custo: o desvio rms subiu para ~0,06 u no
 teste sintético e o P2 local interage com o mundo local (pega peças, aperta botões). Por isso o mundo terá
 de ser decidido pelo host (etapa 7, parte 2). `puppet=pos` mantém o modo antigo para comparação.
-O número D-013 ficou reservado para a decisão de entrega da tradução pt-BR (sessão paralela).

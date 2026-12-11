@@ -1,0 +1,1459 @@
+# id<TAB>texto pt-BR (gerado por tools/lswtrans.py ingest; não contém texto em inglês)
+20	LEGO Star Wars: A Saga Completa
+35	MISSÃO 11: R2-D2
+36	MISSÃO 12: Obi-Wan Kenobi
+37	MISSÃO 13: Chewbacca
+38	MISSÃO 14: Princesa Leia
+39	MISSÃO 15: Almirante Ackbar
+40	MISSÃO 16: Yoda
+41	MISSÃO 17: C-3PO
+42	MISSÃO 18: Lando Calrissian
+43	MISSÃO 19: Luke Skywalker
+44	MISSÃO 20: Han Solo
+45	Personagens bônus disponíveis nesta demo:
+46	%s - Colete %s peças LEGO
+47	Além disso, você ganha códigos secretos para desbloquear esses personagens no jogo completo.
+48	Confira a opção 'Dicas' no menu de pausa para ver como encontrar peças LEGO escondidas.
+49	Missão concluída
+50	Desafio concluído
+51	A História até Agora
+52	Há muito tempo, em uma galáxia muito, muito distante....
+53	Continua...
+54	Tempo esgotado
+55	Cantina de Mos Eisley
+56	Sair para a Cantina de Mos Eisley?
+57	Continuar história
+58	Bloqueado
+59	Personagens
+60	Capítulo
+61	Bônus desbloqueado
+62	Melhor tempo
+63	Maior pontuação
+64	Novo melhor tempo
+65	Nova maior pontuação
+66	Super História
+67	Bônus de Personagem
+68	Bônus de Minikit
+69	Fase concluída
+70	Jogo Livre desbloqueado
+71	Super História desbloqueada
+72	Sem novo melhor tempo
+73	Sem nova maior pontuação
+74	Super História concluída
+75	Todos os minikits construídos
+76	Trocar personagem
+77	Verdadeiro Jedi
+78	Concluir história
+79	Desbloqueado
+80	Tijolo de Poder
+81	Trocar
+82	Salvar e sair
+83	Aleatório
+84	Vencedor!
+85	Forasteiro
+86	Confirmar
+87	Zona de pontos em dobro!
+88	Disponível para compra
+89	Dicas
+90	Desbloquear
+91	Personagem bônus desbloqueado
+92	Encha a barra no topo da tela para ganhar um bônus de peças.
+93	Pule de veículos e criaturas para áreas altas.
+94	Use os motores para soprar a areia e revelar grades escondidas.
+95	Veja se você consegue achar alguém para comprar seu Landspeeder.
+96	Destrua objetos prateados com os detonadores térmicos de Greedo.
+97	Jawas podem se esgueirar por painéis de acesso até áreas secretas.
+98	Todas as peças coletadas
+99	Desafio
+100	Princesa Leia
+101	Princesa Leia (Hoth)
+102	Soldado Rebelde
+103	R2-D2
+104	C-3PO
+105	Obi-Wan Kenobi
+106	O Imperador
+107	Darth Vader
+108	Tusken Raider
+109	Yoda
+110	Droide Gonk
+111	Stormtrooper
+112	Luke Skywalker (Bespin)
+113	Luke Skywalker (Endor)
+114	Luke Skywalker (Jedi)
+115	Luke Skywalker (Tatooine)
+116	Han Solo
+117	Lando Calrissian
+118	X-wing
+119	Y-wing
+120	Snowspeeder
+121	Millennium Falcon
+122	Speeder Bike
+123	TIE Fighter
+124	Chewbacca
+125	Jawa
+126	Soldado da Neve
+127	Soldado da Praia
+128	Luke Skywalker (Stormtrooper)
+129	Han Solo (Stormtrooper)
+130	Soldado da Estrela da Morte
+131	Piloto de TIE Fighter
+132	Soldado das Areias
+133	Soldado Explorador
+134	Oficial Imperial
+135	Piloto da Lançadeira Imperial
+136	Boba Fett
+137	Ben Kenobi
+138	Princesa Leia (Bespin)
+139	Speeder Bike (Neve)
+140	Jango Fett
+141	General Grievous
+142	Darth Maul
+143	Mace Windu
+144	Mace Windu (Episódio III)
+145	Guarda-costas de Grievous
+146	Droideka
+147	Droide-rato
+148	R4-P17
+149	Droide de Batalha
+150	Droide de Batalha (Comandante)
+151	Droide de Batalha (Geonosis)
+152	Droide de Batalha (Segurança)
+153	TC-14
+154	Wookiee
+155	Chanceler Palpatine
+156	Obi-Wan Kenobi (Episódio III)
+157	Obi-Wan Kenobi (Mestre Jedi)
+158	Padmé
+159	Padmé (Batalha)
+160	Padmé (Arranhada)
+161	Padmé (Geonosis)
+162	Rainha Amidala
+163	Super Droide de Batalha
+164	Ki-Adi-Mundi
+165	Kit Fisto
+166	Luminara
+167	Shaak Ti
+168	Clone
+169	Clone (Episódio III)
+170	Clone (Episódio III, Piloto)
+171	Comandante Cody
+172	Clone (Episódio III, Pântano)
+173	Clone (Episódio III, Caminhante)
+174	Clone Disfarçado
+175	Anakin Skywalker (Criança)
+176	Boba Fett (Criança)
+177	Geonosiano
+178	Anakin Skywalker (Jedi)
+179	Anakin Skywalker (Padawan)
+180	Droide 1
+181	Capitão Panaka
+182	Jar Jar Binks
+183	Droide PK
+184	Guarda Real
+185	Guarda Gamorreano
+186	Conde Dookan
+187	Qui-Gon Jinn
+188	Droide 2
+189	Slave 1
+190	Piloto Rebelde
+191	Han Solo (congelado em carbonita)
+192	Soldado Rebelde (Hoth)
+193	TIE Interceptor
+194	Princesa Leia (Boushh)
+195	Grande Moff Tarkin
+196	Han Solo (Skiff)
+197	Han Solo (Capuz)
+198	Han Solo (Hoth)
+199	Luke Skywalker (Piloto)
+200	Luke Skywalker (Dagobah)
+201	Ugnaught
+202	Princesa Leia (Escrava)
+203	Princesa Leia (Endor)
+204	Estranho 1
+205	Estranho 2
+206	Greedo
+207	Espião Imperial
+208	TIE Fighter (Darth Vader)
+209	Bib Fortuna
+210	Guarda do Skiff
+211	Rato Womp
+212	Amigo Rebelde
+213	Droide 3
+214	Droide 4
+215	Lobot
+216	Guarda de Bespin
+217	Guarda Imperial
+218	Ben Kenobi (Fantasma)
+219	Guarda do Palácio
+220	IG-88
+221	Lançadeira Imperial
+222	Ewok
+223	Lando (Guarda do Palácio)
+224	Luke Skywalker (Hoth)
+225	Princesa Leia (Prisioneira)
+226	Han Solo (Endor)
+227	Capitão Antilles
+228	TIE Bomber
+229	Almirante Ackbar
+230	Bossk
+231	Dengar
+232	Wicket
+233	4-LOM
+234	Anakin Skywalker (Fantasma)
+235	Yoda (Fantasma)
+236	Droide Sonda Imperial
+237	Engenheiro Rebelde
+238	Esqueleto
+239	Piloto de AT-AT
+240	Engenheiro Imperial
+241	Droide de Poço
+242	Chefe Nass
+243	Zam Wesell
+244	Watto
+245	Indiana Jones
+246	Satipo
+247	Jock
+248	Belloq
+249	Nativo Hovitos
+250	Barranca
+251	Lama Su
+252	Taun We
+253	Capitão Tarpals
+254	R2-Q5
+255	Aayla Secura
+256	Plo Koon
+257	Darth Plagueis
+258	Speeder de Anakin
+259	Speeder de Anakin (Verde)
+260	Naboo Starfighter
+261	Naboo Starfighter (Azul)
+262	Canhoneira da República
+263	Canhoneira da República (Verde)
+264	Pod de Anakin
+265	Pod de Anakin (Verde)
+266	Jedi Starfighter (Amarelo)
+267	Jedi Starfighter (Vermelho)
+268	Naboo Starfighter (Verde)
+269	Dexter Jettster
+270	Pod de Sebulba
+271	Trifighter Droide
+272	Caça ARC
+273	Droide Abutre
+274	Droide Zumbidor
+275	Wampa
+276	Rancor
+277	Gungan
+278	Sonda de Treino
+280	MISSÃO 1: Qui-Gon Jinn
+281	MISSÃO 2: Rainha Amidala
+282	MISSÃO 3: Jar Jar Binks
+283	MISSÃO 4: Mace Windu
+284	MISSÃO 5: Kit Fisto
+285	MISSÃO 6: Luminara
+286	MISSÃO 7: Ki-Adi-Mundi
+287	MISSÃO 8: Soldado Rebelde
+288	MISSÃO 9: Shaak Ti
+289	MISSÃO 10: Comandante Cody
+295	Super Poder
+296	Dinheiro do Cocô
+297	Ímã de Peças
+298	Bip Bip
+299	Sair sem salvar
+300	Recompensa
+301	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da Aliança Rebelde e ameaça entregá-las ao Império se não pagarem um resgate.
+302	Claro, o Hutt malvado pretende ficar com o dinheiro do resgate, entregar os prisioneiros aos imperiais de qualquer jeito e embolsar uma recompensa dupla.
+303	Um bando de caçadores de recompensas cruéis se reuniu para executar o plano de Jabba. O primeiro alvo: R2-D2, um droide humilde que se tornou valioso pelas informações secretas que carrega, bem acima de Tatooine, a bordo da Corveta Corelliana rebelde....
+304	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da Aliança Rebelde e ameaça entregá-las ao Império se não pagarem um resgate.
+305	Claro, o Hutt malvado pretende ficar com o dinheiro do resgate, entregar os prisioneiros aos imperiais de qualquer jeito e embolsar uma recompensa dupla.
+306	O próximo alvo: o lendário Cavaleiro Jedi Obi-Wan Kenobi, agora um velho escondido em algum lugar do planeta Tatooine....
+307	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da Aliança Rebelde e ameaça entregá-las ao Império se não pagarem um resgate.
+308	Claro, o Hutt malvado pretende ficar com o dinheiro do resgate, entregar os prisioneiros aos imperiais de qualquer jeito e embolsar uma recompensa dupla.
+309	O próximo alvo: o corajoso Wookiee Chewbacca, visto pela última vez nos becos escuros do Espaçoporto de Mos Eisley....
+310	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da Aliança Rebelde e ameaça entregá-las ao Império se não pagarem um resgate.
+311	Claro, o Hutt malvado pretende ficar com o dinheiro do resgate, entregar os prisioneiros aos imperiais de qualquer jeito e embolsar uma recompensa dupla.
+312	O próximo alvo: a Senadora de Alderaan Princesa Leia, atualmente convidada de Darth Vader na poderosa Estrela da Morte....
+313	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da Aliança Rebelde e ameaça entregá-las ao Império se não pagarem um resgate.
+314	Claro, o Hutt malvado pretende ficar com o dinheiro do resgate, entregar os prisioneiros aos imperiais de qualquer jeito e embolsar uma recompensa dupla.
+315	O próximo alvo: o Almirante Ackbar, comandante rebelde estacionado na base rebelde de Hoth....
+316	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da Aliança Rebelde e ameaça entregá-las ao Império se não pagarem um resgate.
+317	Claro, o Hutt malvado pretende ficar com o dinheiro do resgate, entregar os prisioneiros aos imperiais de qualquer jeito e embolsar uma recompensa dupla.
+318	O próximo alvo: Yoda, um Mestre Jedi forçado a se esconder após o colapso da República, recentemente avistado na lua florestal de Endor....
+319	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da Aliança Rebelde e ameaça entregá-las ao Império se não pagarem um resgate.
+320	Claro, o Hutt malvado pretende ficar com o dinheiro do resgate, entregar os prisioneiros aos imperiais de qualquer jeito e embolsar uma recompensa dupla.
+321	O próximo alvo: um humilde droide de protocolo cujo conhecimento sobre os rebeldes o torna um trunfo valioso: C-3PO, visto pela última vez na Cidade das Nuvens....
+322	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da Aliança Rebelde e ameaça entregá-las ao Império se não pagarem um resgate.
+323	Claro, o Hutt malvado pretende ficar com o dinheiro do resgate, entregar os prisioneiros aos imperiais de qualquer jeito e embolsar uma recompensa dupla.
+324	O próximo alvo: Lando Calrissian, o Barão-Administrador da Cidade das Nuvens, com simpatias rebeldes conhecidas....
+325	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da Aliança Rebelde e ameaça entregá-las ao Império se não pagarem um resgate.
+326	Claro, o Hutt malvado pretende ficar com o dinheiro do resgate, entregar os prisioneiros aos imperiais de qualquer jeito e embolsar uma recompensa dupla.
+327	O próximo alvo: Luke Skywalker, o grande herói Jedi da Aliança, visto pela última vez nos becos escuros do Espaçoporto de Mos Eisley....
+328	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da Aliança Rebelde e ameaça entregá-las ao Império se não pagarem um resgate.
+329	Claro, o Hutt malvado pretende ficar com o dinheiro do resgate, entregar os prisioneiros aos imperiais de qualquer jeito e embolsar uma recompensa dupla.
+330	O alvo final: Han Solo, ex-contrabandista que virou herói da Aliança, estacionado na base rebelde de Hoth....
+331	Tijolo Dourado
+332	Tijolos Dourados
+333	Editar nome
+334	Usar nome editado
+335	Usar nome automático
+336	Trailers
+337	BIONICLE Heroes
+338	Star Wars
+339	Thrillville
+340	Capítulo final bloqueado
+341	Personagens dos Episódios I-III comprados
+342	Você não coletou todas as 10 latas LEGO!
+343	Próximo capítulo bloqueado
+344	O progresso desde o último salvamento será perdido.
+345	Missões de Caça a Recompensas
+346	Cenas da História
+347	Cena %i
+348	Abertura
+349	Interlúdio
+350	Encerramento
+351	Desfecho
+380	Millennium Falcon
+381	X-wing
+382	TIE Interceptor
+383	Lançadeira Imperial
+384	Slave 1
+385	TIE Advanced
+386	TIE Fighter
+387	Sandcrawler
+388	AT-ST
+389	AT-AT
+390	Destróier Estelar
+391	Y-wing
+392	Snowspeeder
+393	Landspeeder
+394	Barcaça de Velas
+395	Skiff do Deserto
+396	Carro das Nuvens
+397	TIE Bomber
+398	Super Destróier Estelar
+399	Airspeeder de Zam
+400	É um período de guerra civil. Naves rebeldes, atacando de uma base escondida, conquistaram sua primeira vitória contra o maligno Império Galáctico.
+401	Durante a batalha, espiões rebeldes conseguiram roubar os planos secretos da arma definitiva do Império, a Estrela da Morte, uma estação espacial blindada com poder para destruir um planeta inteiro.
+402	Perseguida pelos sinistros agentes do Império, a princesa Leia voa para casa a bordo de sua nave, guardiã dos planos roubados que podem salvar seu povo e devolver a liberdade à galáxia....
+403	Darth Vader procura em vão pelos planos secretos rebeldes na nave da princesa Leia. O droide R2-D2 fugiu com as plantas da Estrela da Morte para o planeta Tatooine, logo abaixo.
+404	Mas R2-D2, junto com seu companheiro C-3PO, foi capturado pelos Jawas, pequenas criaturas catadoras que negociam sucata mecânica.
+405	O jovem Luke Skywalker, alheio ao grande destino que o aguarda, procura droides para ajudar no trabalho da fazenda de umidade de seu tio. Ao se aproximar do sandcrawler dos Jawas, sua vida está prestes a mudar para sempre....
+406	Em busca de um piloto capaz de levá-los até o distante planeta Alderaan, Luke Skywalker e o velho Ben Kenobi viajam de landspeeder até o espaçoporto de Mos Eisley.
+407	Aqui, entre os elementos mais perigosos e imprudentes da sociedade de Tatooine, eles esperam achar alguém corajoso ou temerário o bastante para levar os dados secretos de R2-D2 à Aliança Rebelde. Mas as forças imperiais estão por toda parte....
+409	Prisioneira na Estrela da Morte, a princesa Leia ainda se recusa a revelar a localização da Base Rebelde ao maligno Darth Vader.
+410	Enquanto isso, Luke Skywalker e Obi-Wan Kenobi contratam Han Solo para levá-los ao planeta natal de Leia, Alderaan. Escapando das forças imperiais de Tatooine, eles dão o salto pelo hiperespaço.
+411	Mas Alderaan desapareceu, sua população vítima da impaciência de Darth Vader - e, em seu lugar, eles encontram apenas a sombra mortal da Estrela da Morte....
+412	Luke Skywalker, Han Solo e Chewbacca resgataram a princesa Leia das garras de Darth Vader e de suas forças imperiais, mas agora precisam achar uma saída da Estrela da Morte.
+413	Com a ajuda do droide R2-D2, que consegue se conectar remotamente aos sistemas de controle da Estrela da Morte, eles abrem caminho lutando até o Millennium Falcon.
+414	Enquanto isso, o Cavaleiro Jedi Obi-Wan Kenobi se aproxima de seu destino final....
+415	Com os planos da Estrela da Morte finalmente em mãos, a Aliança Rebelde prepara um ataque desesperado contra a estação espacial imperial.
+416	Mas um rastreador escondido, preso ao Millennium Falcon, levou Darth Vader até a base secreta dos rebeldes na lua de Yavin IV.
+417	A lua logo estará ao alcance do poderoso superlaser da Estrela da Morte. Agora, um pequeno grupo de pilotos destemidos carrega consigo a esperança de toda uma galáxia....
+418	É um tempo sombrio para a Rebelião. Embora a Estrela da Morte tenha sido destruída, as tropas imperiais expulsaram as forças rebeldes de sua base escondida e as perseguiram pela galáxia.
+419	Fugindo da temida Frota Imperial, um grupo de combatentes da liberdade liderado por Luke Skywalker estabeleceu uma nova base secreta no remoto mundo de gelo de Hoth.
+420	O maligno Lorde Darth Vader, obcecado em encontrar o jovem Skywalker, enviou milhares de sondas remotas para os confins do espaço....
+421	As forças imperiais lançaram um ataque implacável contra a Base Rebelde em Hoth. Os combatentes rebeldes resistiram com bravura, mas o inimigo é esmagador.
+422	No centro de comando da Base Echo, escavado fundo no gelo do planeta congelado, Han Solo e a princesa Leia acompanham a evacuação do pessoal rebelde.
+423	Mas, quando os stormtroopers rompem as defesas externas, eles precisam encontrar rapidamente uma rota de fuga para si mesmos....
+424	Liderados pelo maligno Darth Vader, forças imperiais invadiram a Base Rebelde no planeta de gelo Hoth.
+425	Após deter bravamente o avanço inimigo, Luke Skywalker escapou em seu caça X-wing.
+426	E enquanto os últimos transportes rebeldes decolam do planeta, Han Solo, no Millennium Falcon, enfrenta as naves imperiais lá em cima....
+427	Han Solo e a princesa Leia finalmente escaparam da frota imperial no Millennium Falcon e seguem para a Cidade das Nuvens, secretamente seguidos pelo caçador de recompensas Boba Fett.
+428	Enquanto isso, seguindo instruções transmitidas pela forma espectral de Obi-Wan Kenobi, Luke Skywalker pilotou seu X-wing até o planeta esquecido de Dagobah.
+429	Acompanhado de seu fiel droide R2-D2, Luke segue rumo ao pântano sombrio em busca de seu destino....
+430	Fugindo da derrota rebelde em Hoth, Han Solo buscou refúgio na Cidade das Nuvens, bem acima do planeta Bespin.
+431	Seu velho amigo Lando Calrissian agora é o Barão-Administrador desta colônia autogovernada, e Han espera uma calorosa recepção.
+432	Mas, em tempos de agitação galáctica, nada é como parece....
+433	Poucas semanas depois de iniciar seu treinamento Jedi com Yoda, Luke Skywalker tem uma visão de seus amigos capturados por Darth Vader.
+434	Contra o conselho de Yoda, o jovem Jedi impetuoso traça o curso de seu caça X-wing rumo à Cidade das Nuvens.
+435	Lá ele espera encontrar Han Solo e a princesa Leia, sem imaginar, em sua pressa, que ele mesmo é o verdadeiro alvo da armadilha de Vader....
+436	Luke Skywalker voltou ao seu planeta natal, Tatooine, na tentativa de resgatar seu amigo Han Solo das garras do vil gângster Jabba, o Hutt.
+437	Luke nem imagina que o Império Galáctico começou, em segredo, a construir uma nova estação espacial blindada, ainda mais poderosa que a primeira temida Estrela da Morte.
+438	Quando concluída, esta arma definitiva vai selar a destruição do pequeno grupo de rebeldes que luta para devolver a liberdade à galáxia....
+439	A construção da nova Estrela da Morte continua, e o futuro da galáxia parece cada vez mais sombrio. Em Tatooine, Luke Skywalker está nas mãos de Jabba, o Hutt, junto com Han Solo, Chewbacca e a princesa Leia.
+440	Jabba leva seus prisioneiros pelas dunas de Tatooine até o Grande Fosso de Carkoon, onde pretende alimentar a temível criatura Sarlacc com eles.
+441	Mas, mesmo com o apoio de Boba Fett, Jabba subestimou gravemente o poder de um Jedi....
+442	A Aliança Rebelde descobriu a nova Estrela da Morte e lança um plano audacioso para destruir essa arma maligna antes que sua construção seja concluída.
+443	A frota rebelde se prepara para o ataque, e uma pequena unidade de assalto pousa na lua florestal de Endor.
+444	Liderados por Luke Skywalker e Han Solo, eles têm a missão de destruir o gerador de escudos que protege a temível estação espacial imperial....
+445	Enquanto a frota rebelde se aproxima da Estrela da Morte, Luke Skywalker se entregou às forças imperiais e segue para um confronto final com Darth Vader. A equipe de comando de Han Solo avança até o gerador de escudos imperial em Endor.
+446	Mas as forças rebeldes caem em uma armadilha. Embora pareça incompleta, a Estrela da Morte já está totalmente operacional.
+447	E uma surpresa mortal aguarda a destemida equipe de ataque rebelde....
+448	Com a ajuda dos Ewoks, os rebeldes finalmente conseguiram destruir o gerador de escudos da Estrela da Morte em Endor.
+449	No céu, a frota rebelde sofre um fogo intenso das naves imperiais e da própria Estrela da Morte. Muitas naves foram destruídas.
+450	Mas o General Lando Calrissian agora pode liderar o ataque final contra a arma definitiva do Império e pilotar o Millennium Falcon até seu coração sombrio....
+451	Enquanto a batalha entre as forças imperiais e rebeldes ruge ao redor da segunda Estrela da Morte, Luke Skywalker enfrenta Darth Vader, seu pai, outrora Anakin Skywalker.
+452	De menino escravizado em Tatooine a herói das Guerras Clônicas e Lorde Sith temido em toda a galáxia, o caminho de Anakin Skywalker foi, de fato, muito sombrio.
+453	Diante do Imperador Palpatine, seu mestre vilão, Vader precisa agora enfrentar seu filho e recuperar seu destino....
+454	Em um universo infinito, tudo é possível.
+455	A épica luta da família Skywalker provoca uma grande turbulência na Força.
+456	E em OUTRA galáxia, muito, muito distante, os ecos desse drama continuam vivos, e um novo mundo desperta....
+457	A República Galáctica está em turbulência! Com um bloqueio de navios de guerra mortais, a Federação do Comércio interrompeu todo o transporte para o pequeno planeta Naboo.
+458	O Chanceler Supremo enviou em segredo os Cavaleiros Jedi Qui-Gon Jinn e Obi-Wan Kenobi para resolver o conflito....
+459	A Federação do Comércio lançou um ataque em grande escala contra o pacífico mundo de Naboo.
+460	Escondidos a bordo da nave de desembarque, Qui-Gon Jinn e Obi-Wan Kenobi pegaram carona em segredo com a força invasora. Agora precisam entrar em contato com as forças locais, antes que seja tarde demais....
+461	O governante gungan, Chefe Nass, recusou-se a ajudar o povo de Naboo. Qui-Gon Jinn e Obi-Wan Kenobi deixaram sua cidade subaquática rumo ao Palácio Real de Theed.
+462	Enquanto os droides de batalha da Federação do Comércio tomam a capital de Naboo, a Rainha Amidala e o Capitão Panaka, seu leal protetor, não conseguem repelir a invasão....
+463	A Rainha Amidala e seus protetores Jedi fugiram de Naboo rumo a Coruscant. Pretendem informar o Senado Galáctico sobre a invasão da Federação do Comércio.
+464	No entanto, o hiperpropulsor da Nave Real foi danificado na fuga, e eles foram obrigados a pousar no remoto planeta Tatooine para reparos....
+465	Em Coruscant, a Rainha Amidala encontrou o Senado Galáctico corrompido pela influência da Federação do Comércio e atolado em burocracia.
+466	Frustrada, ela voltou a Naboo. Com Qui-Gon Jinn, Obi-Wan Kenobi, o Capitão Panaka, R2-D2 e o jovem piloto de pods vindo de Tatooine, Anakin Skywalker, a Rainha Amidala planeja invadir o Palácio Real e capturar o vil vice-rei da Federação do Comércio....
+467	O exército da Federação do Comércio foi neutralizado por Anakin Skywalker, mas a batalha continua no Palácio Real.
+468	Qui-Gon Jinn e Obi-Wan Kenobi ainda têm mais um inimigo a enfrentar....
+469	Enquanto as atividades separatistas continuam a desestabilizar a galáxia, Obi-Wan Kenobi investiga a tentativa de assassinato da Senadora Padmé Amidala.
+470	Com seu droide astromecânico R4-P17, o Cavaleiro Jedi rastreia a origem de um dardo envenenado até o remoto mundo de Kamino....
+471	Obi-Wan Kenobi rastreou o caçador de recompensas Jango Fett até o planeta Geonosis. Esse mundo rochoso, conhecido por suas fábricas de droides, é a base de operações do movimento separatista.
+472	Enquanto Anakin Skywalker protege a Senadora Padmé Amidala, Obi-Wan pousa seu Jedi Starfighter na superfície do planeta....
+473	Em sua tentativa de resgatar Obi-Wan Kenobi no planeta Geonosis, Anakin Skywalker e Padmé Amidala foram capturados por Jango Fett.
+474	Obi-Wan enviou um sinal de socorro ao Conselho Jedi. Mas as esperanças de resgate parecem remotas, pois o malvado líder separatista Conde Dookan supervisiona a execução deles....
+475	O Grande Exército da República entrou em ação. Liderados por Mace Windu e Yoda, as novas tropas clones enfrentam os exércitos de droides separatistas no planeta Geonosis.
+476	Obi-Wan Kenobi e Anakin Skywalker enfrentam o inimigo enquanto perseguem o Conde Dookan em sua canhoneira de ataque da República....
+477	Enquanto a batalha ruge entre as tropas clones da República e o exército de droides separatistas, o líder separatista Conde Dookan foge para seu hangar secreto.
+478	Obi-Wan Kenobi e Anakin Skywalker seguem logo atrás, preparados para o confronto final com o Lorde Sith....
+479	A República desmorona sob um ataque separatista liderado pelo Conde Dookan e pelo General Grievous. Em um movimento surpreendente, as forças separatistas invadiram Coruscant e sequestraram o Chanceler Supremo Palpatine.
+480	Enquanto o exército de droides tenta fugir com o refém, Obi-Wan Kenobi e Anakin Skywalker lideram uma missão desesperada para resgatar o Chanceler....
+481	No alto do planeta Coruscant, uma batalha mortal ruge entre as forças separatistas e o Exército da República.
+482	Na nave capitânia separatista, o Conde Dookan e o General Grievous mantêm o Chanceler Palpatine como refém. Ao se chocarem contra o hangar principal com seus Jedi Starfighters, Obi-Wan Kenobi e Anakin Skywalker se veem cercados por droides hostis....
+483	Obi-Wan Kenobi e Anakin Skywalker salvaram o Chanceler Palpatine. Mas seu captor, o General Grievous, conseguiu escapar.
+484	O Conselho Jedi encarrega Obi-Wan Kenobi da missão de caçar Grievous, que se esconde no planeta de sumidouros de Utapau....
+485	Obi-Wan Kenobi cuidou do General Grievous, mas as Guerras Clônicas continuam. Por toda a galáxia, cavaleiros Jedi lideram o Exército da República na batalha contra as forças separatistas.
+486	O Mestre Jedi Yoda luta no mundo Wookiee de Kashyyyk. Mas o Lorde Sith Darth Sidious está prestes a se revelar e lançar uma nova escuridão sobre a galáxia....
+487	Palpatine deu a Ordem 66, voltando o Exército Clone contra os Jedi. Por toda a galáxia, os clones abateram a tiros seus generais Jedi.
+488	Yoda e Obi-Wan Kenobi sobreviveram e seguem para o Templo Jedi, em Coruscant. Esperam encontrar algumas respostas para essa reviravolta chocante nos Arquivos Jedi....
+489	Anakin Skywalker, outrora jovem campeão de corrida de pods de Tatooine, padawan de Obi-Wan Kenobi e herói das Guerras Clônicas, finalmente cedeu às suas emoções secretas e caiu para o Lado Sombrio.
+490	Sua esposa Padmé corre até o mundo vulcânico de Mustafar, na esperança de trazer Anakin de volta de seu caminho sombrio. Ela não imagina que o antigo mestre de Anakin, Obi-Wan, está escondido na nave dela....
+491	Enquanto a batalha por Naboo ruge na superfície do planeta, um ataque desesperado é lançado contra as naves de batalha da Federação do Comércio lá em cima.
+492	Anakin Skywalker se vê no comando de um N-1 Starfighter, rumo à Nave de Controle de Droides....
+493	A República Galáctica mergulha em uma crise ainda mais profunda. O Conde Dookan lidera um movimento separatista que ameaça o futuro da República.
+494	Na cintilante cidade-planeta de Coruscant, Obi-Wan Kenobi e Anakin Skywalker protegem a Senadora Padmé Amidala enquanto misteriosos assassinos avançam contra ela....
+495	Abertura do Templo Perdido. Abertura do Templo Perdido. Abertura do Templo Perdido. Abertura do Templo Perdido. Abertura do Templo Perdido. Abertura do Templo Perdido. Abertura do Templo Perdido.
+496	Abertura do Templo Perdido. Abertura do Templo Perdido. Abertura do Templo Perdido. Abertura do Templo Perdido. Abertura do Templo Perdido. Abertura do Templo Perdido....
+497	A galáxia está em turbulência. Vidas são engolidas pelo conflito.
+498	Antigos amigos agora são adversários, treinando para aprimorar suas habilidades diante dos tempos sombrios que vêm pela frente....
+500	Episódio IV
+501	UMA NOVA ESPERANÇA
+502	PLANOS SECRETOS
+503	PELOS ERMOS DE JUNDLAND
+504	ESPAÇOPORTO DE MOS EISLEY
+505	RESGATE DA PRINCESA
+506	FUGA DA ESTRELA DA MORTE
+507	ATAQUE REBELDE
+508	MOS EISLEY
+509	ESTRELA DA MORTE
+510	Episódio IV concluído
+511	EPISÓDIO IV BÔNUS
+512	Enquanto a Aliança Rebelde luta heroicamente contra o Império opressor, e Luke Skywalker se aproxima de seu destino épico, a vida segue por toda a galáxia.
+513	Nos becos labirínticos de Mos Eisley, aventureiros destemidos competem para coletar um milhão de peças LEGO no menor tempo possível.
+514	É a vida desesperada e implacável de um mundo em turbulência....
+515	Enquanto a Aliança Rebelde luta heroicamente contra o Império opressor, e Luke Skywalker se aproxima de seu destino épico, a vida segue por toda a galáxia.
+516	Na superfície mortal da Estrela da Morte, aventureiros destemidos competem para coletar um milhão de peças LEGO no menor tempo possível.
+517	É a vida desesperada e implacável de um mundo em turbulência....
+520	Episódio V
+521	O IMPÉRIO CONTRA-ATACA
+522	BATALHA DE HOTH
+523	FUGA DA BASE ECHO
+524	VOO DO FALCON
+525	DAGOBAH
+526	TRAIÇÃO SOBRE BESPIN
+527	ARMADILHA NAS NUVENS
+528	BESPIN
+529	HOTH
+530	Episódio V concluído
+531	EPISÓDIO V BÔNUS
+532	Enquanto a Aliança Rebelde luta heroicamente contra o Império opressor, e Luke Skywalker se aproxima de seu destino épico, a vida segue por toda a galáxia.
+533	Nos corredores perigosos da Cidade das Nuvens, aventureiros destemidos competem para coletar um milhão de peças LEGO no menor tempo possível.
+534	É a vida desesperada e implacável de um mundo em turbulência....
+535	Enquanto a Aliança Rebelde luta heroicamente contra o Império opressor, e Luke Skywalker se aproxima de seu destino épico, a vida segue por toda a galáxia.
+536	No planeta congelado de Hoth, aventureiros destemidos competem para coletar um milhão de peças LEGO no menor tempo possível.
+537	É a vida desesperada e implacável de um mundo em turbulência....
+540	Episódio VI
+541	O RETORNO DE JEDI
+542	PALÁCIO DE JABBA
+543	O GRANDE FOSSO DE CARKOON
+544	DUELO DE SPEEDERS
+545	A BATALHA DE ENDOR
+546	RUMO À ESTRELA DA MORTE
+547	DESTINO JEDI
+548	ENDOR
+549	ENDOR
+550	Episódio VI concluído
+551	EPISÓDIO VI BÔNUS
+552	Enquanto a Aliança Rebelde luta heroicamente contra o Império opressor, e Luke Skywalker se aproxima de seu destino épico, a vida segue por toda a galáxia.
+553	Na floresta de Endor, devastada pela batalha, aventureiros destemidos competem para coletar um milhão de peças LEGO no menor tempo possível.
+554	É a vida desesperada e implacável de um mundo em turbulência....
+555	Enquanto a Aliança Rebelde luta heroicamente contra o Império opressor, e Luke Skywalker se aproxima de seu destino épico, a vida segue por toda a galáxia.
+556	Na floresta de Endor, devastada pela batalha, aventureiros destemidos competem para coletar um milhão de peças LEGO no menor tempo possível.
+557	É a vida desesperada e implacável de um mundo em turbulência....
+559	CORRIDA DE PODS (ORIGINAL)
+560	Episódio I
+561	A AMEAÇA FANTASMA
+562	NEGOCIAÇÕES
+563	INVASÃO DE NABOO
+564	FUGA DE NABOO
+565	CORRIDA DE PODS EM MOS ESPA
+566	RETOMAR O PALÁCIO DE THEED
+567	DARTH MAUL
+568	Episódio I concluído
+569	EPISÓDIO I BÔNUS
+570	O VOO DE ANAKIN
+571	PERSEGUIÇÃO DOS CAÇADORES
+572	CIDADE LEGO
+573	TEMPLO PERDIDO
+575	NOVA CIDADE
+580	Cruzador da República
+581	Bongo Gungan
+582	Nave Real
+583	Pod de Sebulba
+584	Naboo Starfighter
+585	Infiltrador Sith
+586	Jedi Starfighter
+587	Droideka
+588	Canhoneira da República
+589	AT-TE
+590	Veleiro Solar
+591	Nave de Transporte
+592	Nave de Emergência
+593	Jedi Starfighter (Episódio III)
+594	Gato Wookiee
+595	Caça ARC
+596	V wing
+600	No Jogo Livre, aperte [TOGGLELEFT] ou [TOGGLERIGHT] para escolher outro personagem.
+601	Segure [SPECIAL] para usar a Força em objetos LEGO brilhantes.
+602	Chegue perto de personagens aliados e aperte [TAG] para controlá-los.
+603	Recupere o controle dos outros personagens chegando perto deles e apertando [TAG].
+604	Chegue perto de pilhas de LEGO e segure [SPECIAL] para construir. Só droides não constroem.
+605	Todos, exceto droides, podem entrar em veículos. Aperte [TAG] quando estiver perto.
+606	Você pode pular para fora do veículo apertando [JUMP] ou [TAG].
+607	Droides podem operar painéis LEGO. Aperte [SPECIAL] para ativá-los.
+608	Stormtroopers e seus superiores podem usar alguns painéis de controle. Aperte [SPECIAL] para ativá-los.
+609	Caçadores de recompensas podem usar alguns painéis. Aperte [SPECIAL] para ativá-los.
+610	Personagens com blaster podem usar o gancho para outras áreas. Fique nos círculos vermelhos e aperte [SPECIAL].
+611	Todos, exceto droides, podem montar em criaturas. Aperte [TAG] quando estiver perto.
+612	Para entrar em algumas áreas, você precisa parecer um Stormtrooper. Aperte [SPECIAL] na máquina de chapéus para pegar um disfarce.
+613	Aperte [ACTION] para desviar ou rebater tiros de blaster.
+614	Atire nas câmeras para impedir que mais inimigos percebam sua presença.
+615	Você pode empurrar objetos com listras pretas e amarelas.
+616	Personagens pequenos podem passar rastejando por escotilhas. Aperte [SPECIAL] para isso.
+617	Só Stormtroopers podem acessar estas áreas.
+618	Só caçadores de recompensas podem acessar estas áreas.
+619	Só personagens Sith podem usar objetos da Força Sombria.
+620	Todos os Episódios estão desbloqueados
+621	Colete todas as 10 latas LEGO nesta demo para ganhar um código secreto...
+622	Parabéns! Você coletou todas as 10 latas LEGO. Seu código secreto é NAH118. Use este código no jogo completo para um bônus especial.
+623	Você pode trocar para seu novo personagem quando voltar aqui no Jogo Livre.
+624	Parabéns, você pegou um Tijolo de Poder! Os ataques de sabre de luz agora causam o dobro de dano.
+625	Este é um Tijolo de Poder! Colete um em cada fase para desbloquear códigos.
+626	Colete Tijolos Dourados em outras fases para construir isto.
+627	Complete as outras fases deste episódio.
+628	Segure [CIRCLE] para construir pilhas de LEGO.
+629	Colete Tijolos Dourados em outras fases para construir esta porta.
+630	Faça um pulo duplo e aperte [SQUARE] no ar para um ataque Jedi especial.
+631	Aperte [SQUARE] para atacar.
+632	Aperte [X] para pular. Aperte [X] no ar para o pulo duplo.
+633	Quanto mais peças LEGO coletar, mais coisas você poderá comprar aqui.
+634	Colete todas as latas LEGO de cada fase para construir modelos de minikit. Você pode vê-los fora da cantina.
+635	Muitas áreas das fases só podem ser alcançadas por certos personagens. Volte a essas fases no Jogo Livre e tente encontrar todos os segredos!
+636	Depois de derrotar um personagem inimigo em uma fase, você poderá comprá-lo aqui. Tente coletar todos os personagens!
+637	Droides astromecânicos podem flutuar por um tempo limitado. Segure [x] para ativar os propulsores.
+638	Cuidado com objetos LEGO pretos. Personagens da Força Sombria podem usar a Força neles.
+639	O Jogo Livre permite voltar e jogar uma fase concluída com qualquer personagem desbloqueado!
+640	Para levar outros personagens às fases no Jogo Livre, basta trocá-los na Cantina e passar pela porta da fase que deseja jogar.
+641	Encha o medidor Jedi em cada fase para receber um Tijolo Dourado. Quanto mais Tijolos Dourados tiver, mais fases poderá desbloquear!
+642	O medidor de Verdadeiro Jedi aparece no topo da tela em cada fase. Encha-o coletando peças LEGO. Cuidado - você perde peças se morrer!
+643	Objetos metálicos brilhantes só podem ser destruídos com detonadores térmicos de caçador.
+644	Complete todos os capítulos deste episódio.
+645	Complete todos os capítulos anteriores deste episódio.
+646	Você precisa completar os três episódios.
+647	Aperte [X] para fazer um loop e ficar atrás dos speeders inimigos.
+648	Colete as 10 latas LEGO antes que o tempo acabe.
+649	Aperte [O] para disparar torpedos nos objetos marcados.
+650	Todos os personagens, exceto droides, podem operar guindastes. Aperte [T] de perto para entrar.
+651	Enquanto opera o guindaste, aperte [S] ou [O] para pegar ou soltar objetos.
+652	Aperte [T] perto de Yoda para aprender os caminhos da Força.
+653	Use o AT-AT apertando [T] na plataforma branca
+654	Aperte [O] para usar seu cabo de reboque nos objetos marcados.
+655	Se um AT-AT estiver inutilizado, destrua-o com uma bomba de arrasto.
+656	Aperte [O] para puxar alavancas, se não estiver controlando um droide.
+657	Novos Tijolos Dourados podem ser encontrados em lugares úteis dentro ou fora da cantina.
+658	Lembre-se de procurar dentro e fora da cantina por novos Tijolos Dourados.
+659	Os Tijolos Dourados servem para construir objetos úteis dentro ou fora da cantina.
+660	Dicas
+661	Inserir código
+662	Extras
+663	Nenhum jogo salvo
+664	Invencibilidade
+665	Detector de minikit
+666	Pontuação x2
+667	Super sabres de luz
+668	Disfarce
+669	Chewbacca carregando C-3PO
+670	Pontuação x4
+671	Adubo
+672	Troca extra
+673	Foguetes de caçador de recompensas
+674	Usar jogo antigo
+675	Usar personagens antigos
+676	Pontuação x6
+677	Corrente de Margarida
+678	Rebocar Estrela da Morte
+679	Pontuação x8
+680	Pontuação x10
+681	Autodestruição
+682	Super blasters
+683	Regenerar corações
+684	Construir rápido
+685	Força rápida
+686	Torpedos infinitos
+687	Raio trator
+688	Super zapper
+689	Super catapulta Ewok
+690	Dificuldade adaptativa
+691	Construa esta porta com Tijolos Dourados. Colete Tijolos Dourados completando os desafios das fases: fase concluída, minikit completo e Verdadeiro Jedi alcançado.
+692	Você pode comprar mais Tijolos Dourados na loja.
+693	Algumas portas de fases ainda não foram construídas. Para construí-las, colete Tijolos Dourados.
+694	Quanto mais Tijolos Dourados você tiver, mais fases poderá desbloquear!
+695	Colete quantos Tijolos Dourados puder. Eles servem para destravar algumas portas de fase.
+696	Aperte [O] para jogar detonadores térmicos se você for caçador de recompensas.
+697	Alguns caçadores podem usar painéis de acesso de droides.
+698	Silhuetas
+699	Super Gonk
+700	Jogo
+701	Novo Jogo
+702	DEMO
+703	Bônus
+704	Extra
+705	Pausado
+706	Continuar
+707	Reiniciar
+708	Reiniciar fase?
+709	Sair
+710	Sair da fase?
+711	Sair do jogo?
+712	Opções
+713	Chegada!
+714	Continuar
+715	Tentar de novo
+716	Sair
+717	Sim
+718	Prontos...
+719	Já!
+720	Vitória!
+721	Não
+722	Ligado
+723	Desligado
+724	Pronto
+725	Aceitar
+726	Selecionar
+727	Voltar
+728	Cancelar
+729	Vibração
+730	Som surround
+731	Volume do som
+732	Som
+733	Volume da música
+734	Música
+735	Aperte START
+736	Conecte o controle na porta 1
+737	Estéreo
+738	Mono
+739	Conecte o controle na porta 2
+740	Fase
+741	Concluída!
+742	Tempo
+743	Jogo atual
+744	Muito lento!
+745	Aperte o botão START
+746	Aperte o botão START
+747	Ajustar tela
+748	Tela esquerda/direita
+749	Tela para cima/baixo
+750	Um ou mais controles foram desconectados. Reconecte-os para continuar o jogo.
+751	Memory Card no slot 1
+752	Verificando o memory card (PS2) no MEMORY CARD slot 1
+753	Vazio
+754	Carregar
+755	Salvar
+756	Excluir
+757	Carregar jogo
+758	Salvar jogo
+759	Excluir jogo
+760	Nenhum memory card (PS2) no MEMORY CARD slot 1
+761	Não há dados de %s salvos no memory card (PS2) inserido no MEMORY CARD slot 1
+762	Formatar
+763	Sobrescrever
+764	O memory card está cheio
+765	Carregar jogo?
+766	Salvar jogo?
+767	Confirmar exclusão
+768	Formatar memory card (PS2)?
+769	Deseja sobrescrever o salvamento anterior?
+770	Carregando
+771	Salvando
+772	Excluindo
+773	Formatando
+774	Jogo carregado
+775	Jogo salvo
+776	Jogo excluído
+777	Falha ao carregar
+778	Falha ao salvar
+779	Falha ao excluir
+780	Falha ao formatar
+781	O memory card (PS2) no MEMORY CARD slot 1 não está formatado
+782	Insira um memory card (PS2) com pelo menos %iKB livres no MEMORY CARD slot 1 ou você não poderá salvar.
+783	LEGO Star Wars requer %iKB
+784	Formatar Memory Card
+785	Formatação concluída
+786	Espaço livre insuficiente
+787	Não remova o controle nem o memory card (PS2) do MEMORY CARD slot 1, não reinicie nem desligue o console.
+788	Nenhum memory card (PS2) no MEMORY CARD slot 1.
+789	Espaço insuficiente no memory card (PS2) do MEMORY CARD slot 1.
+790	Todo o progresso nesta fase será perdido.
+791	Pausado - aperte START para continuar
+792	Jogos salvos no disco rígido
+793	Blocos livres
+794	Salvando jogo...
+795	Não foi possível carregar.
+796	Dados corrompidos
+797	Tampa do disco aberta
+798	Disco de jogo errado
+799	Sem disco de jogo
+800	Erro de leitura
+801	Erro fatal
+802	Licenciado pela Nintendo
+803	Continuar sem salvar
+804	Gerenciar Memory Card
+805	Dispositivo errado no slot A. Insira um Memory Card.
+806	O Memory Card do Slot A está danificado e não pode ser usado.
+807	O Memory Card no slot A está corrompido e precisa ser excluído.
+808	O Memory Card no slot A está corrompido e precisa ser formatado. Deseja formatar?
+809	Os dados salvos anteriormente serão perdidos. Deseja continuar a formatação?
+810	Falha ao formatar o Memory Card.
+811	Os dados salvos anteriormente serão perdidos. Deseja continuar excluindo?
+812	Falha ao excluir o Memory Card.
+813	Depois que você começar o jogo, não poderá salvar.
+814	LEGO Star Wars
+815	Slots de jogos salvos
+816	Jogador 1
+817	Jogador 2
+818	O controle da porta 2 foi removido. Conecte um controle na porta 2 para continuar o jogo.
+819	Desistir
+820	Desistir do jogo?
+821	Nave de Pouso
+822	Visualizador de Personagens
+823	História
+824	Jogo Livre
+825	Ver câmera
+826	Controle 1
+827	Controle 2
+828	Episódio V desbloqueado
+829	Episódio VI desbloqueado
+830	Conecte o controle
+831	Repetir história
+832	Trocar
+833	Jogar
+834	Comprar
+835	Carregando jogo...
+836	Arquivo corrompido
+837	OK
+838	Slot
+839	Presente
+840	O salvamento automático usará o Jogo %i no memory card (PS2) inserido no MEMORY CARD slot 1.
+841	Não remova o controle, o memory card (PS2) do MEMORY CARD slot 1, não reinicie nem desligue o console sempre que vir o ícone acima na tela.
+842	O memory card (PS2) foi removido do MEMORY CARD slot 1.
+843	O salvamento automático foi desativado.
+844	O salvamento automático volta quando você carregar ou salvar um jogo.
+845	Deseja começar o jogo?
+846	Todo o progresso da história será perdido.
+847	Sem espaço
+848	Volume de áudio
+849	Áudio
+850	Peça de superkit
+851	Minikit
+852	Total de peças
+853	Peças
+854	Sobrescrevendo dados...
+855	Falha ao sobrescrever
+856	Widescreen
+857	Reiniciar demo
+858	Reiniciar demo?
+859	Nenhum dado salvo no Memory Card inserido no Slot A
+860	Salvando jogo...
+861	Carregando jogo...
+862	Falha ao carregar do Memory Card do Slot A
+863	Falha ao salvar no Memory Card do Slot A
+864	Falha ao excluir o arquivo no Memory Card do Slot A
+865	Falha ao sobrescrever o arquivo no Memory Card do Slot A
+866	Falha ao criar um novo arquivo no Memory Card do Slot A
+867	Falha ao formatar o Memory Card do Slot A
+868	Não toque no Memory Card nem no botão POWER.
+869	Nenhum Memory Card encontrado no Slot A.
+870	O Memory Card do Slot A está corrompido e precisa ser formatado.
+871	Deseja formatar?
+872	%s precisa de 1 arquivo e %i bloco para salvar.
+873	Verificando o Memory Card do Slot A
+874	Não há espaço livre suficiente no Memory Card do Slot A.
+875	%s salva seu progresso automaticamente. Quando vir este ícone,
+876	o jogo está salvando no Memory Card do Slot A. Não toque no Memory Card nem no botão POWER enquanto o ícone estiver na tela.
+877	O Memory Card do Slot A foi removido ou trocado.
+878	O salvamento automático foi desativado.
+879	O salvamento automático volta quando você carregar ou salvar um jogo.
+880	Criando arquivo...
+881	Criação de arquivo concluída
+882	Nenhum arquivo encontrado no Memory Card do Slot A
+883	Criar um novo arquivo no Memory Card do Slot A?
+884	O arquivo %s no Memory Card do Slot A está corrompido. Este arquivo precisa ser excluído.
+885	Excluir arquivo
+886	Formatar o Memory Card do Slot A apagará todos os dados salvos anteriormente. Continuar?
+887	Gerenciar Memory Card
+888	O Memory Card do Slot A está danificado e não pode ser usado.
+889	O Memory Card do Slot A foi trocado.
+890	Formatar Memory Card
+891	Memory Card do Slot A formatado com sucesso
+892	Arquivo excluído com sucesso do Memory Card do Slot A
+893	%s usa o recurso de salvamento automático.
+894	Para salvar o progresso do jogo, é preciso ter um Memory Card inserido no Slot A.
+895	Se remover o Memory Card, o salvamento automático será desativado.
+896	Para reativar o salvamento automático, insira um Memory Card no Slot A e salve ou carregue o progresso, ou ative o salvamento automático no menu Opções.
+897	Deseja cancelar o salvamento?
+898	Deseja cancelar o carregamento?
+899	Espaço insuficiente no memory card (PS2) do slot 1 de MEMORY CARD para novos salvamentos. São necessários pelo menos %iKB por salvamento.
+900	Iniciando a instalação do DirectX 9.0c
+901	A instalação está quase concluída.
+902	Escolha as opções desejadas abaixo.
+903	Clique em Concluir para continuar.
+904	Clique em Concluir para finalizar o LEGO Star Wars.
+905	Quero ver o arquivo README.
+906	Quero um atalho na área de trabalho.
+907	Quero iniciar o LEGO Star Wars.
+908	Desinstalar LEGO Star Wars
+909	DISCO RÍGIDO
+910	Sair para o Windows
+911	Opções do controle
+912	Opções de vídeo
+913	BAIXA  640x480
+914	MÉDIA  800x600
+915	ALTA  1024x768
+916	ULTRA  1280x1024
+917	BAIXA  640x480  (ATUAL)
+918	MÉDIA  800x600  (ATUAL)
+919	ALTA  1024x768  (ATUAL)
+920	ULTRA  1280x1024  (ATUAL)
+921	MOVER CURSOR
+922	ENTER-SELECIONAR
+923	F1-JOGADOR 2
+924	F1-JOGADOR 1
+925	CONFIGURAR CONTROLE JOGADOR 1
+926	CONFIGURAR CONTROLE JOGADOR 2
+927	F2-RESTAURAR
+928	F3-TECLAS PADRÃO
+929	ESC-JOGAR
+930	SLOT VAZIO
+931	ENTRADA DUPLICADA COM JOGADOR 2
+932	ESC
+933	1
+934	2
+935	3
+936	4
+937	5
+938	6
+939	7
+940	8
+941	9
+942	0
+943	MENOS
+944	IGUAL
+945	BACKSPACE
+946	TAB
+947	Q
+948	W
+949	E
+950	R
+951	T
+952	Y
+953	U
+954	I
+955	O
+956	P
+957	COLCHETE ESQ
+958	COLCHETE DIR
+959	ENTER
+960	CTRL ESQ
+961	A
+962	S
+963	D
+964	F
+965	G
+966	H
+967	J
+968	K
+969	L
+970	PONTO E VÍRGULA
+971	APÓSTROFO
+972	ACENTO GRAVE
+973	SHIFT ESQ
+974	BARRA INVERTIDA
+975	Z
+976	X
+977	C
+978	V
+979	B
+980	N
+981	M
+982	VÍRGULA
+983	PARAR
+984	BARRA
+985	SHIFT DIR
+986	NUM *
+987	ALT ESQ
+988	ESPAÇO
+989	CAPS LOCK
+990	F1
+991	F2
+992	F3
+993	F4
+994	F5
+995	F6
+996	F7
+997	F8
+998	F9
+999	F10
+1000	NUM LOCK
+1001	SCROLL LOCK
+1002	NUM 7
+1003	NUM 8
+1004	NUM 9
+1005	NUM -
+1006	NUM 4
+1007	NUM 5
+1008	NUM 6
+1009	NUM +
+1010	NUM 1
+1011	NUM 2
+1012	NUM 3
+1013	NUM 0
+1014	NUM .
+1017	OEM_102
+1018	F11
+1019	F12
+1031	F13
+1032	F14
+1033	F15
+1043	KANA
+1046	ABNT_C1
+1052	CONVERT
+1054	NOCONVERT
+1056	YEN
+1057	ABNT_C2
+1072	NUM =
+1075	FAIXA ANT
+1076	AT
+1077	DOIS PONTOS
+1078	SUBLINHADO
+1079	KANJI
+1080	PARAR
+1081	AX
+1082	UNLABELED
+1084	FAIXA PRÓX
+1087	NUM ENTER
+1088	CTRL DIR
+1091	MUDO
+1092	CALC
+1093	PLAY
+1094	
+1095	PARAR MÍDIA
+1105	VOL -
+1107	VOL +
+1109	PÁGINA WEB
+1110	NUM ,
+1112	NUM /
+1114	SYSRQ
+1115	ALT DIR
+1128	PAUSE
+1130	HOME
+1131	CIMA
+1132	PG CIMA
+1134	ESQUERDA
+1136	DIREITA
+1138	END
+1139	BAIXO
+1140	PG BAIXO
+1141	INSERT
+1142	DELETE
+1150	WIN ESQ
+1151	WIN DIR
+1152	APPS
+1153	J1 ESQUERDA
+1154	J1 DIREITA
+1155	J1 CIMA
+1156	J1 BAIXO
+1157	J1 Z CIMA
+1158	J1 Z BAIXO
+1159	J1 Z ESQUERDA
+1160	J1 Z DIREITA
+1161	J1 HAT ESQ
+1162	J1 HAT DIR
+1163	J1 HAT CIMA
+1164	J1 HAT BAIXO
+1165	J1 Botão 1
+1166	J1 Botão 2
+1167	J1 Botão 3
+1168	J1 Botão 4
+1169	J1 Botão 5
+1170	J1 Botão 6
+1171	J1 Botão 7
+1172	J1 Botão 8
+1173	J1 Botão 9
+1174	J1 Botão 10
+1175	J1 Botão 11
+1176	J1 Botão 12
+1177	J1 Botão 13
+1178	J1 Botão 14
+1179	J1 Botão 15
+1180	J1 Botão 16
+1181	Nenhum dado salvo encontrado
+1182	Jogar
+1183	Opções do controle
+1184	Controle do Jogador 1
+1185	Aperte a tecla ESC
+1186	Jogador 2
+1187	Mover à esquerda
+1188	Mover à direita
+1189	Mover para cima
+1190	Mover para baixo
+1191	Trocar
+1192	Especial
+1193	Pular
+1194	Ação
+1195	Alternar personagem: para cima
+1196	Alternar personagem: para baixo
+1197	Start/pausar
+1198	vazio
+1199	Mover cursor
+1200	Enter: selecionar
+1201	Restaurar antigos
+1202	Teclas padrão
+1203	Jogar
+1204	Esquerda
+1205	Direita
+1206	Baixo
+1207	Cima
+1208	Botão
+1209	Aperte [[start]]
+1210	Opções de vídeo
+1211	Baixa
+1212	Média
+1213	Alta
+1214	Ultra
+1215	Voltar
+1216	Restaurar a tela anterior
+1217	Manter esta tela
+1218	Sair para o Windows
+1219	Slider 1 do J1
+1220	Slider 2 do J1
+1221	Slider 3 do J1
+1222	Slider 4 do J1
+1223	Opções de som
+1224	Joystick
+1225	POR FAVOR, RECONECTE O CONTROLE E APERTE START PARA CONTINUAR
+1226	POR FAVOR, RECONECTE O CONTROLE E APERTE START PARA CONTINUAR
+1227	Descartar alterações
+1228	Restaurar padrões
+1229	Voltar ao jogo
+1230	Filtragem de bloom
+1231	Reflexos no terreno
+1232	Reflexos no plástico
+1233	Mapeamento de sombras
+1234	Mapeamento de relevo
+1235	Iniciar LEGO Star Wars
+1236	Desinstalar LEGO Star Wars
+1237	Site do LEGO Star Wars
+1238	Opções avançadas
+1239	Auto-salvamento
+1240	%d%s blocos disponíveis no disco rígido
+1241	Carregando o jogo. Não desligue seu console Xbox.
+1242	Salvando o jogo. Não desligue seu console Xbox.
+1243	Seu Xbox não tem blocos livres suficientes para salvar os jogos. Aperte A para continuar sem salvar ou B para liberar mais blocos.
+1244	Ir para o painel do Xbox
+1245	O jogo salvo parece estar danificado e não pode ser usado. Aperte A para continuar.
+1246	Salvamento automático agora usará o Jogo %i no disco rígido
+1247	Opções de efeitos
+1249	Você precisa de Opções de efeitos
+1250	ANTISSERRILHADO
+1251	Aperte ENTER para mudar as configurações do controle
+1252	Nenhum jogo salvo encontrado.
+1253	O jogo salvo parece estar danificado e não pode ser usado.
+1254	Escolha o dispositivo
+1255	Novo salvamento
+1256	Sair para o painel
+1257	Seu Xbox não tem blocos livres suficientes para salvar os jogos. Você precisa liberar mais %d bloco(s). Aperte A para continuar sem salvar ou B para liberar mais blocos.
+1258	Tem certeza de que deseja entrar no painel do Xbox? Todo o progresso não salvo será perdido.
+1259	Seu Xbox não tem blocos livres suficientes para salvar os jogos.
+1260	Seu Xbox não tem blocos livres suficientes para salvar mais jogos. Você precisa de %d blocos livres para cada novo salvamento.
+1261	Você atingiu o número máximo de jogos salvos para %s. Exclua alguns jogos salvos antes de salvar outros.
+1262	Conecte um controle
+1263	Aperte A para continuar ou B para liberar mais blocos.
+1264	Se você apertar B para liberar mais blocos, todo o progresso não salvo será perdido.
+1265	Exclusão concluída
+1266	Não desligue seu console Xbox sempre que o ícone acima aparecer na tela
+1267	Atribuir controle
+1270	Ajuste de controles
+1271	Configuração de controles
+1272	Trocar dispositivo
+1273	Nenhum dispositivo selecionado
+1274	Aguardando tecla/botão (ESC para cancelar)
+1275	Pressione uma tecla/botão no dispositivo que deseja selecionar. (ESC para cancelar)
+1276	Olhar à esquerda
+1277	Olhar à direita
+1278	Olhar para cima
+1279	Olhar para baixo
+1280	Sensibilidade do controle / mouse
+1281	Pressione [[cross]] para editar o valor do menu atual
+1282	Selecionar opção do menu
+1283	(ESC para cancelar)
+1284	Ajustar zona morta
+1285	Use [[padleft]]/[[padright]]  para ajustar a zona morta do controle. (ESC para cancelar)
+1286	Ajustar sensibilidade do mouse
+1287	Use [[padleft]]/[[padright]]  para ajustar a sensibilidade do mouse. (ESC para cancelar)
+1288	Pressione [[CROSS]] para ajustar a sensibilidade do controle
+1289	Mover cursor: Cima-[[padup]] / Baixo-[[paddown]] / [[circle]]-Voltar
+1290	Zona morta (controle)
+1291	Sensibilidade do mouse
+1300	Princesa
+1301	Maul
+1302	Biquíni
+1303	Tarkin
+1304	Espião
+1305	Tusken
+1306	Raider
+1307	Ben
+1308	Grande Moff
+1309	C
+1310	3PO
+1311	Rebelde
+1312	Piloto
+1313	Darth
+1314	Vader
+1315	Boba
+1316	Fett
+1317	Leia
+1318	Han
+1319	Solo
+1320	Luke
+1321	Skywalker
+1322	Kenobi
+1323	Estrela da Morte
+1324	Imperador
+1325	Chew
+1326	Bacca
+1327	Storm
+1328	Trooper
+1329	Oficial
+1330	Obi-Wan
+1331	Sabre de luz
+1332	Palpatine
+1333	Imperial
+1334	Bith
+1335	Trombeteiro
+1336	Ponda
+1337	Baba
+1338	Dave
+1339	Bob
+1340	Safári
+1341	Encapuzado
+1342	Bespin
+1343	Brilho
+1349	CAVALARIA DAS CANHONEIRAS (ORIGINAL)
+1350	Episódio II
+1351	ATAQUE DOS CLONES
+1352	DESCOBERTA EM KAMINO
+1353	FÁBRICA DE DROIDES
+1354	BATALHA DOS JEDI
+1355	CAVALARIA DAS CANHONEIRAS
+1356	CONDE DOOKAN
+1357	Episódio II concluído
+1358	BÔNUS DO EPISÓDIO II
+1359	Episódio III
+1360	A VINGANÇA DOS SITH
+1361	BATALHA SOBRE CORUSCANT
+1362	CHANCELER EM PERIGO
+1363	GENERAL GRIEVOUS
+1364	DEFESA DE KASHYYYK
+1365	A RUÍNA DOS JEDI
+1366	DARTH VADER
+1367	Episódio III concluído
+1368	BÔNUS DO EPISÓDIO III
+1400	Branco
+1401	Cinza
+1402	Preto
+1403	Marrom
+1404	Verde
+1405	Azul
+1406	Laranja
+1407	Rosa
+1408	Vermelho
+1409	Bege
+1410	Amarelo
+1411	SENADO
+1412	UTAPAU
+1413	HOTH
+1414	KASHYYYK
+1415	KAMINO
+1416	DAGOBAH
+1417	Pontuação dos jogadores será perdida.
+1418	Todos os personagens
+1419	Personagens Jedi
+1420	Personagens blaster
+1421	Caçadores de Recompensa
+1422	Duelo
+1423	Inimigos de batalha
+1424	Coletar peças
+1425	ARCADE PARA 2 JOGADORES
+1426	Os dois jogadores devem estar ativos
+1427	Fase bloqueada
+1428	Não há personagens suficientes
+1429	Zerar pontuações
+1430	Todos
+1431	Blaster
+1432	Modo
+1433	BÔNUS
+1434	TRAILERS
+1435	Modo demonstração
+1436	Thrilleville
+1437	Trailer de LEGO Star Wars
+1438	Trailer 1 de LEGO Star Wars 2
+1439	Trailer 2 de LEGO Star Wars 2
+1440	Trailer 3 de LEGO Star Wars 2
+1441	Inverter cima/baixo
+1442	Alvo
+1443	Pontos
+1444	Seu adversário vencerá.
+1445	Você não receberá a vitória.
+1446	Você precisa atingir o alvo definido para vencer.
+1447	Indiana Jones já está disponível para comprar na loja.
+1448	Bônus de jogo salvo
+1449	100% concluído! O Criador de Personagens agora tem a chave para os Super Poderes Jedi...
+1450	Vibração
+1451	Gatilho esquerdo
+1452	Gatilho direito
+1453	Os dados de %s no Memory Card (PS2) no slot 1 de MEMORY CARD estão corrompidos.
+1454	Sem excluir os dados corrompidos, você não poderá salvar seu progresso.
+1455	Você não tem um perfil de jogador ativo. Sem um perfil ativo, não será possível salvar seu progresso. Para criar ou carregar um perfil, pressione o botão Guia do Xbox. Pressione ~0ý~~ para continuar.
+1456	Você atingiu o número máximo de jogos salvos para %s. Exclua alguns jogos salvos antes de salvar outros.
+1457	Você não poderá salvar seu progresso, a menos que substitua um salvamento existente.
+1458	Nenhum salvamento de %s no dispositivo de armazenamento selecionado
+1459	O salvamento automático usará o Jogo %i
+1460	Não desligue o console nem remova o dispositivo de armazenamento enquanto o ícone acima estiver na tela.
+1461	O dispositivo de armazenamento atual não tem espaço para salvar mais jogos. São necessários %iKB para cada salvamento adicional.
+1462	Escolha o dispositivo
+1463	Escolha um dispositivo com pelo menos %iKB livres, ou você não poderá salvar.
+1464	Nenhum dispositivo válido selecionado.
+1465	O dispositivo de armazenamento atual não tem espaço para salvar jogos.
+1466	Não é possível adicionar novos salvamentos a este dispositivo. Apenas %i espaços de salvamento podem ser acessados no jogo. Use o Painel para reduzir este número.
+1467	Há salvamentos demais neste dispositivo. Apenas os primeiros %i espaços de salvamento podem ser acessados no jogo. Use o Painel para reduzir este número.
+1468	O dispositivo de armazenamento foi removido ou trocado.
+1469	Salvando conteúdo. Não desligue o console.
+1500	Nenhum Memory Stick™ inserido
+1501	Espaço insuficiente no Memory Stick™
+1502	Insira um Memory Stick™ com pelo menos %iKB livres, ou você não poderá salvar.
+1503	O salvamento automático usará o Memory Stick™
+1504	Não remova o Memory Stick™, não reinicie nem desligue o sistema enquanto o ícone acima estiver na tela.
+1505	O Memory Stick™ foi removido ou o sistema entrou e saiu do modo de suspensão.
+1506	Criar jogo
+1507	Chave WLAN desligada
+1508	Conectando à rede...
+1509	Conexão com a rede perdida
+1510	Conectando ao anfitrião...
+1511	Conexão com o anfitrião perdida
+1512	Acessando a rede...
+1513	Comunicando-se com a rede...
+1514	Desconectando da rede...
+1515	Você foi recusado pelo anfitrião
+1516	A energia foi suspensa
+1517	Falha ao conectar à rede
+1518	Erro de conexão: a chave WLAN está desligada. Ligue a chave WLAN.
+1519	Selecione e exclua entre todos os dados salvos.
+1520	Progresso: %.1f%%
+1521	Tempo de jogo: %s
+1522	Lobby sem fio
+1523	Aguarde, o anfitrião está salvando o progresso.
+1524	Entrar no jogo
+1525	O carregamento foi interrompido porque o sistema entrou e saiu do modo de suspensão. Deseja tentar novamente?
+1526	O salvamento foi interrompido porque o sistema entrou e saiu do modo de suspensão. Deseja tentar novamente?
+1527	%s usa %iKB no Memory Stick™ a cada salvamento.
+1528	Conexão com o outro jogador perdida.
+1550	DESATIVADO
+1551	Mouse
+1552	Aplicar
+1553	Correr
+1554	Andar
+1555	MOUSE X
+1556	MOUSE Y
+1557	MOUSE Z
+1558	MOUSE ESQUERDO
+1559	MOUSE DIREITO
+1560	MOUSE CENTRAL
+1561	MAPA DE RELEVO
+1562	FILTRO BLOOM
+1563	ÁGUA APRIMORADA
+1564	REFLEXOS PLÁSTICOS
+1565	HDR
+1566	ANTISSERRILHADO
+1567	TELA PANORÂMICA:  DESLIGADO
+1568	TELA PANORÂMICA:
+1600	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da galáxia, ameaçando entregá-las às forças imperiais se não for pago um resgate.
+1601	Um bando de cruéis Caçadores de Recompensas se uniu para executar o plano de Jabba.
+1602	O primeiro alvo: o Jedi Qui-Gon Jinn, em uma missão secreta acima do planeta Naboo....
+1603	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da galáxia, ameaçando entregá-las às forças imperiais se não for pago um resgate.
+1604	Agora o líder real de Naboo virou alvo da ambição maligna do Hutt.
+1605	Um bando de cruéis Caçadores de Recompensas se uniu para executar o plano de Jabba e capturar a Rainha Amidala....
+1606	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da galáxia, ameaçando entregá-las às forças imperiais se não for pago um resgate.
+1607	Desta vez, porém, as informações de Jabba estão erradas.
+1608	No planeta Naboo, ele mandou seus Caçadores de Recompensas procurarem e capturarem o totalmente insignificante Gungan Jar Jar Binks....
+1609	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da galáxia, ameaçando entregá-las às forças imperiais se não for pago um resgate.
+1610	Até os nobres Jedi se tornaram alvos da ambição maligna do Hutt.
+1611	Um bando de cruéis Caçadores de Recompensas se uniu para executar o plano de Jabba. O próximo alvo: Mace Windu, que está em Geonosis....
+1612	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da galáxia, ameaçando entregá-las às forças imperiais se não for pago um resgate.
+1613	Até os nobres Jedi se tornaram alvos da ambição maligna do Hutt.
+1614	Um bando de cruéis Caçadores de Recompensas se uniu para executar o plano de Jabba. O próximo alvo: Kit Fisto, que está em Kamino....
+1615	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da galáxia, ameaçando entregá-las às forças imperiais se não for pago um resgate.
+1616	Até os nobres Jedi se tornaram alvos da ambição maligna do Hutt.
+1617	Um bando de cruéis Caçadores de Recompensas se uniu para executar o plano de Jabba. O próximo alvo: Luminara Unduli, na arena de batalha de Geonosis....
+1618	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da galáxia, ameaçando entregá-las às forças imperiais se não for pago um resgate.
+1619	Até os nobres Jedi se tornaram alvos da ambição maligna do Hutt.
+1620	Um bando de cruéis Caçadores de Recompensas se uniu para executar o plano de Jabba. O próximo alvo: Ki-Adi-Mundi, no comando de um Cruzador de Ataque da República....
+1621	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da galáxia, ameaçando entregá-las às forças imperiais se não for pago um resgate.
+1622	Os mercenários gananciosos não conhecem limites na busca por recompensas.
+1623	No planeta Kashyyyk, eles vão perseguir até um Soldado Rebelde solitário, bem longe de casa....
+1624	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da galáxia, ameaçando entregá-las às forças imperiais se não for pago um resgate.
+1625	Até os nobres Jedi se tornaram alvos da ambição maligna do Hutt.
+1626	Um bando de cruéis Caçadores de Recompensas se uniu para executar o plano de Jabba. O próximo alvo: Shaak Ti, no Templo Jedi....
+1627	O vil gângster Jabba, o Hutt, planeja sequestrar figuras importantes da galáxia, ameaçando entregá-las às forças imperiais se não for pago um resgate.
+1628	Um bando de cruéis Caçadores de Recompensas se uniu para executar o plano de Jabba. 
+1629	No planeta Utapau, a alta posição do Comandante Cody nas forças militares da República o tornará um prêmio valioso....
+1630	PALÁCIO DE THEED
+1631	Enquanto a República luta para lidar com a ameaça da Federação do Comércio, e os malignos Sith planejam destruir os Jedi, a vida cotidiana segue por toda a galáxia.
+1632	No Palácio de Theed, em Naboo, aventureiros destemidos competem para coletar um milhão de peças LEGO no menor tempo possível.
+1633	É a vida desesperada e implacável de um mundo em turbulência....
+1634	TATOOINE
+1635	Enquanto a República luta para lidar com a ameaça da Federação do Comércio, e os malignos Sith planejam destruir os Jedi, a vida cotidiana segue por toda a galáxia.
+1636	Na arena de corrida de pods em Tatooine, aventureiros destemidos competem para coletar um milhão de peças LEGO no menor tempo possível.
+1637	É a vida desesperada e implacável de um mundo em turbulência....
+1638	GEONOSIS
+1639	Enquanto a República luta para lidar com a ameaça da Federação do Comércio, e os malignos Sith planejam destruir os Jedi, a vida cotidiana segue por toda a galáxia.
+1640	Na fábrica de droides em Geonosis, aventureiros destemidos competem para coletar um milhão de peças LEGO no menor tempo possível.
+1641	É a vida desesperada e implacável de um mundo em turbulência....
+1642	CORUSCANT
+1643	Enquanto a República luta para lidar com a ameaça da Federação do Comércio, e os malignos Sith planejam destruir os Jedi, a vida cotidiana segue por toda a galáxia.
+1644	No planeta-cidade Coruscant, aventureiros destemidos competem para coletar um milhão de peças LEGO no menor tempo possível.
+1645	É a vida desesperada e implacável de um mundo em turbulência....
+1646	MUSTAFAR
+1647	Enquanto a República luta para lidar com a ameaça da Federação do Comércio, e os malignos Sith planejam destruir os Jedi, a vida cotidiana segue por toda a galáxia.
+1648	No sistema vulcânico de Mustafar, na Orla Exterior, aventureiros destemidos competem para coletar um milhão de peças LEGO no menor tempo possível.
+1649	É a vida desesperada e implacável de um mundo em turbulência....
+1650	KASHYYYK
+1651	Enquanto a República luta para lidar com a ameaça da Federação do Comércio, e os malignos Sith planejam destruir os Jedi, a vida cotidiana segue por toda a galáxia.
+1652	No planeta natal dos Wookiees, Kashyyyk, aventureiros destemidos competem para coletar um milhão de peças LEGO no menor tempo possível.
+1653	É a vida desesperada e implacável de um mundo em turbulência....
+1654	É um período de guerra civil. Naves rebeldes, atacando de uma base escondida, conquistaram sua primeira vitória contra o maligno Império Galáctico.
+1655	A Princesa Leia Organa agora possui as plantas da nova arma do Império, a Estrela da Morte. Mas sua nave é interceptada e abordada por Darth Vader e seus stormtroopers....
+1656	FASES BÔNUS
+1657	Detector de Tijolo de Poder
+1658	Super tapa
+1659	Desviar disparos
+1660	Salto de agarre da Força
+1661	Super detonador térmico
+1662	Desarmar soldados
+1663	Disparos de blaster explosivos
+1664	Bomba inteligente de veículo
+1665	Desativar walkie-talkie
+1666	Defesa perfeita
+1667	Puxão da Força
+1668	Super astromecânico
+1669	Lado Sombrio
+1670	Super investida Jedi
+1671	Peças de personagem
+1672	América do Sul, 1936
+1673	Trailer
+1674	Todos os Extras desbloqueados
+1675	Função do sensor de movimento disponível nesta fase
+1676	Incline o controle para virar à esquerda/direita
+1677	Incline o controle para cima/baixo para acelerar ou frear
+1678	Incline o controle para mover o veículo
+1699	Buscar partida de jogador
+1700	Procurar jogos
+1701	Critérios de busca
+1702	Jogos disponíveis
+1703	Nome do jogo
+1704	Nome do jogador
+1705	Tempo de ping
+1706	Jogo desconectado
+1707	O outro jogador saiu do jogo
+1708	Remova o outro jogador do jogo
+1709	Remover outro jogador
+1710	Xbox LIVE
+1711	Qualquer
+1712	[player name] quer entrar no seu jogo
+1713	Conectar
+1714	Conectando...
+1715	Procurando jogos...
+1716	Sincronizando...
+1717	Sincronizando com o outro jogador
+1718	Erro de rede
+1719	Ver meus convites
+1720	Nenhum jogo disponível
+1721	[player name] saiu do jogo
+1722	O jogo será encerrado agora
+1723	Falha na conexão
+1724	Somente convidados
+1725	Aberto para todos
+1726	Jogo público
+1727	Convidar um amigo
+1728	Configurações do Xbox LIVE
+1729	Conectado
+1730	Buscar episódio
+1731	Área de busca
+1732	Nenhum amigo está online
+1733	PLAYSTATION®Network
+1734	Você foi removido do jogo
+1735	Remover o jogador dois? Ele será desconectado do seu jogo. Tem certeza?
+1736	Você se conectou ao Xbox LIVE. Pode convidar perfis de jogador do Xbox LIVE para entrar no seu jogo
+1737	Você se conectou ao Xbox LIVE. Perfis de jogador do Xbox LIVE poderão entrar no seu jogo
+1738	Você não está conectado ao Xbox LIVE. Perfis de jogador do Xbox LIVE não poderão entrar no seu jogo
+1739	 está enrolando no bar de novo
+1740	 jogando 
+1741	Função do sensor de movimento
+1742	Falha na conexão. O jogo está cheio.
+1743	Selecionando
+1744	Selecionado
+1745	Confirmado
+1746	Você se conectou à PLAYSTATION®Network. Pode convidar amigos para entrar no seu jogo
+1747	Você se conectou à PLAYSTATION®Network. Outros jogadores poderão entrar no seu jogo
+1748	Você não está conectado à PLAYSTATION®Network. Outros jogadores não poderão entrar no seu jogo
+1749	Configurações online
+1750	convidou você para jogar LEGO Star Wars: A Saga Completa
+1751	Sempre que vir este símbolo, significa que você está esperando o outro jogador...
+1752	Modo de busca
+1753	Cartão de jogador
+1754	Atualizar
+1755	Entrar na PLAYSTATION®Network
+1756	Jogo do Xbox LIVE desconectado
+1757	Jogador desconectado
+1758	O anfitrião recusou a conexão ao jogo
+1759	O chat está desativado na sua conta PLAYSTATION®Network por restrições de controle parental.
+1760	O serviço online está desativado na sua conta PLAYSTATION®Network por restrições de controle parental.
+1761	Você não entrou em um perfil de jogador.
+1762	Seu perfil de jogador não está conectado ao Xbox LIVE.
+1763	Você não tem permissão suficiente no Xbox LIVE para jogar online com outros jogadores.
+1800	Jogando como Jedi, aperte [ACTION] ou deslize o Wii Remote para balançar seu sabre de luz.
+1801	Segure [SPECIAL] para usar a Força em objetos LEGO que brilham. Sacuda o Nunchuk para aumentar a velocidade da sua Força.
+1802	Chegue perto de pilhas de LEGO e segure [SPECIAL] para construir. Mexa o Wii Remote e o Nunchuk para cima e para baixo, alternando, para ir mais rápido.
+1803	Personagens com blaster podem se agarrar a outras áreas. Fique nos círculos vermelhos e aperte [SPECIAL] ou deslize o Wii Remote para cima, em direção ao gancho.
+1804	Aperte [ACTION] ou segure o Wii Remote na horizontal para desviar ou rebater tiros de blaster.
+1900	Arcade
+2001	Alguns objetos podem ser carregados. Aperte [SPECIAL] para pegá-los.
+2002	Aperte [SPECIAL] de novo para soltar objetos. Aperte [ACTION] para arremessá-los.
+2003	Pule em cipós e cordas com [JUMP].
+2004	Aperte [JUMP] de novo para se soltar.
+2005	Alguns blocos podem ser puxados. Agarre-os com [SPECIAL]
+2006	Use o chicote para atravessar vãos quando não houver cipós ou cordas
+2007	Ao se pendurar em uma borda, aperte [UP] para subir ou [DOWN] para descer. Você também pode se mover de um lado para o outro.
+2008	Somente personagens acadêmicos entendem runas antigas. Aperte [SPECIAL] para traduzi-las

@@ -50,6 +50,13 @@ O mod só conecta jogadores com este mesmo hash. Para conferir a sua cópia:
 - Código localizado por **assinatura AOB**; dados globais por endereço fixo só depois de identificar a build (D-012);
   **handshake por hash do exe**.
 
+## Tradução pt-BR
+
+O jogo inteiro em português do Brasil (textos, mensagens de sistema, créditos, menus fixos do exe e uma
+fonte com ã/õ/â/ê/ô/ç), entregue pela mesma DLL por sobreposição de arquivos, sem alterar nada do jogo
+(D-013). Os arquivos traduzidos são gerados localmente a partir da cópia do jogo e ficam em
+`<pasta do jogo>\ptbr\`. Processo, glossário e o que falta conferir: [translation/README.md](translation/README.md).
+
 ## Estrutura
 
 ```

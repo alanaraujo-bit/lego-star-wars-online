@@ -159,6 +159,8 @@ void actor_local_hp(int has, int hp);          /* P1 local: perdas de vida viram
 void actor_remote_hit(int before, int after, uint32_t now);
 void actor_remote_hp(int hp, uint32_t now);
 void actor_view(int *p1c, int *p2c, int *p2hp);
+/* ---- text.c: tradução pt-BR por sobreposição de arquivos (D-013) ---- */
+void text_init(void);
 
 /* ---- d3d9hook.c ---- */
 int d3d9hook_install(void);

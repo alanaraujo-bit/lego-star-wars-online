@@ -1,0 +1,42 @@
+# Textos fixos do executável (menu de vídeo/efeitos/sair, em PC): endereço (VA) da string original <TAB> texto pt-BR.
+# O DLL troca o PONTEIRO nas tabelas de idioma inglês (0x827800 e 0x827940); os bytes do exe/arquivo não mudam.
+# Gerado para a build-alvo (SHA-256 em docs/decisoes.md D-001).
+0x776d3c	Sair
+0x776d2c	Sair para o Windows
+0x776d18	Sair para o menu de demos
+0x776d08	Voltar ao jogo
+0x775664	Baixa
+0x776d00	Média
+0x77565c	Alta
+0x776cf8	Continuar
+0x776cf0	Aceitar
+0x776ce8	Recusar
+0x75f0b0	Voltar
+0x75f2c4	Sim
+0x75f2c0	Não
+0x75f2bc	OK
+0x75f2b4	Cancelar
+0x76f660	Ligado
+0x76b274	Desligado
+0x776cd4	Restaurar padrões
+0x776cc4	Opções de vídeo
+0x776cb0	Resolução de tela
+0x776ca0	Taxa de atualização
+0x776c90	Sincronia vertical
+0x776c80	Proporção da tela
+0x776c6c	Gráficos aprimorados
+0x776c5c	Da resolução da tela
+0x776c44	Usar config. atuais
+0x776c34	Qualidade de textura
+0x776c2c	Reverter
+0x776bf0	Reinicie o jogo para que as alterações tenham efeito!
+0x776bdc	Opções de efeitos
+0x775b04	FSAA
+0x776bcc	Definido externamente
+0x776bc4	Sombras
+0x776bbc	Bloom
+0x776bac	Profundidade de campo
+0x776ba0	Desfoque de velocidade
+0x776b88	Qualidade da luz dinâmica
+0x776b80	Suavização de bordas
+0x776b6c	Mostrar controles do jogo

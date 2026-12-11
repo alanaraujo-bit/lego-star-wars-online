@@ -1,0 +1,162 @@
+# rótulo do TRC.CSV <TAB> texto pt-BR (vale para as colunas ENGLISH e AMERICAN)
+360_ACHIEVEMENTS_DISABLED	Um ou mais códigos foram ativados. As conquistas do Xbox Live não estão mais sendo registradas.
+360_AUTOSAVE_CANCEL1	O dispositivo de armazenamento foi removido ou trocado.
+360_AUTOSAVE_CANCEL2	O salvamento automático foi desativado.
+360_AUTOSAVE_CANCEL3	O salvamento automático será reativado quando você carregar ou salvar qualquer jogo.
+360_AUTOSAVE_ENABLED	O salvamento automático agora usará o Jogo %i
+360_AUTOSAVE_WARNING	Não desligue o console Xbox 360 nem remova o dispositivo de armazenamento sempre que o ícone acima aparecer na tela.
+360_CHOOSEDEVICE	Escolha o dispositivo de armazenamento
+360_CONTROLLERREMOVED	O controle na porta %i foi removido. Conecte um controle na porta %i para continuar o jogo.
+360_DAMAGEDDATA	Este jogo salvo de %s parece estar danificado e não pode ser usado. Pressione [[a]] para continuar.
+360_DAMAGEDGAME	Jogo danificado
+360_DELETECOMPLETE	Exclusão concluída
+360_FAILEDTOLOAD	O jogo salvo parece estar danificado e não pode ser usado.
+360_FAILEDTOOVERWRITE	Falha ao sobrescrever
+360_FAILEDTOSAVE	Falha ao salvar
+360_GAMELOADING	Carregando o jogo. Não desligue o console Xbox 360.
+360_GAMESAVING	Salvando conteúdo. Não desligue o console.
+360_NOCARDINSERTED	Nenhum dispositivo de armazenamento válido selecionado.
+360_NODATAAVAILABLE	Nenhum salvamento de %s encontrado no dispositivo de armazenamento selecionado.
+360_NOMORESAVESLOTS	Não é possível adicionar novos salvamentos a este dispositivo. Só é possível acessar %i slots de salvamento no jogo. Use o Painel para reduzir esse número.
+360_NOTENOUGHSPACE	O dispositivo de armazenamento atual não tem espaço suficiente para salvar jogos.
+360_PROFILECHANGE1	Alteração no status de login do perfil de jogador.
+360_PROFILECHANGE2	O salvamento será desativado e as conquistas serão restritas.
+360_PROFILECHANGE3	Para reativar o salvamento e as conquistas completas, entre em um perfil de jogador e inicie um novo jogo ou carregue um salvamento.
+360_SLOT	Jogo
+360_SPACEFORADDSLOT	O dispositivo de armazenamento atual não tem espaço suficiente para salvar mais jogos. São necessários %iKB para cada salvamento adicional. Deseja sobrescrever os dados anteriores de %s?
+360_SPACENEEDED	Escolha um dispositivo de armazenamento com pelo menos %iKB livres, ou você não poderá salvar.
+360_TOOMANYSAVESLOTS	Há salvamentos demais neste dispositivo. Só os primeiros %i slots de salvamento podem ser acessados no jogo. Use o Painel para reduzir esse número.
+360_USERNOTSIGNEDINWARNING	Você não tem um perfil de jogador ativo. Salvamentos e conquistas serão desativados. Para criar ou carregar um perfil agora, pressione o botão Guia do Xbox. Pressione [[a]] para continuar sem salvar e sem conquistas.
+GAMENAME	LEGO® Star Wars™: A Saga Completa
+GAMESUBTITLE	A Saga Completa
+GAMETITLE	LEGO® Star Wars™
+GEN_BACK	Voltar
+GEN_CANCEL	Cancelar
+GEN_COMPLETED	Concluído
+GEN_CONFIRMDELETE	Tem certeza de que deseja excluir este arquivo salvo?
+GEN_CONFIRMLOAD	Confirmar carregamento?
+GEN_CONFIRMOVERWRITE	Tem certeza de que deseja sobrescrever este arquivo salvo? Todo o progresso nele será perdido.
+GEN_CONFIRMSAVE	Confirmar salvamento?
+GEN_CONTINUE	Continuar
+GEN_CONTINUEWITHOUTLOADING	Continuar sem carregar
+GEN_CONTINUEWITHOUTSAVING	Continuar sem salvar
+GEN_CORRUPTLOAD	Carregamento corrompido
+GEN_DELETEGAME	Excluir jogo
+GEN_DELETING	Excluindo dados.
+GEN_DOYOUWANTTOABORT	Cancelar salvamento?
+GEN_DOYOUWANTTOABORTFORMAT	Cancelar formatação?
+GEN_DOYOUWANTTOABORTLOAD	Cancelar carregamento?
+GEN_DOYOUWANTTOSTART	Deseja iniciar o jogo?
+GEN_EMPTY	Vazio
+GEN_FORMATTING	Formatando.
+GEN_GAMELOADED	Carregamento concluído
+GEN_GAMEOVERWRITING	Sobrescrevendo dados.
+GEN_GAMEOVERWRITTEN	Sobrescrita concluída
+GEN_GAMESAVED	Salvamento concluído
+GEN_LOADGAME	Carregar jogo
+GEN_NEWSAVE	Novo salvamento
+GEN_NO	Não
+GEN_NOSPACE	Sem espaço
+GEN_OK	OK
+GEN_PCPRESSSTARTFE	Pressione uma tecla ou botão do controle para selecionar o dispositivo de entrada do jogo
+GEN_PCPRESSSTARTP1	Pressione F1 ou qualquer botão para começar
+GEN_PCPRESSSTARTP2	Pressione F2 ou qualquer botão para começar
+GEN_PRESENT	Presente
+GEN_PRESSSTART	Pressione START
+GEN_PROGRESS	Progresso: %.1f%%
+GEN_RETRY	Tentar de novo
+GEN_SAVEGAME	Salvar jogo
+GEN_SELECT	Selecionar
+GEN_SLOT	Perfil
+GEN_TIMEPLAYED	Tempo de jogo: %s
+GEN_VIBRATION	Vibração
+GEN_YES	Sim
+PC_AUTOSAVE_ENABLED	O salvamento automático agora usará o Jogo %i.
+PC_CONTROLLERREMOVED	Um ou mais controles foram desconectados. Reconecte o(s) controle(s) para continuar o jogo.
+PC_DELETECOMPLETE	Exclusão concluída
+PC_FAILEDTOLOAD	Falha ao carregar
+PC_FAILEDTOOVERWRITE	Falha ao sobrescrever
+PC_FAILEDTOSAVE	Falha ao salvar
+PC_FORMATTINGCOMPLETE	Formatação concluída
+PC_GAMELOADING	Carregando o jogo...
+PC_GAMESAVING	Salvando o jogo...
+PC_NODATAAVAILABLE	Nenhum dado de %s disponível
+PC_NOTENOUGHSPACE	Espaço insuficiente no drive para salvar os jogos.
+PS2_AUTOSAVE_BOOTWARN1	%s usa o recurso de salvamento automático.
+PS2_AUTOSAVE_BOOTWARN2	Inserir ou remover um Memory¬Card¬(8MB)¬(for¬PlayStation®2) a partir deste ponto pode sobrescrever dados.
+PS2_AUTOSAVE_CANCEL1	O Memory¬Card¬(8MB)¬(for¬PlayStation®2) do slot 1 de MEMORY CARD foi removido.
+PS2_AUTOSAVE_CANCEL2	O salvamento automático foi desativado.
+PS2_AUTOSAVE_CANCEL3	O salvamento automático será reativado quando você carregar ou salvar qualquer jogo.
+PS2_AUTOSAVE_ENABLED	O salvamento automático agora usará o perfil %i no Memory¬Card¬(8MB)¬(for¬PlayStation®2) no slot 1 de MEMORY CARD.
+PS2_AUTOSAVE_WARNING	Não remova o Memory¬Card¬(8MB)¬(for¬PlayStation®2) do slot 1 de MEMORY CARD, o controle, nem desligue ou reinicie o console sempre que o ícone acima aparecer na tela.
+PS2_BOOTNOCARDINSERTED	%s usa o recurso de salvamento automático. Inserir um Memory¬Card¬(8MB)¬(for¬PlayStation®2) a partir deste ponto pode sobrescrever dados.
+PS2_CHECKINGMEMORYCARD	Verificando o Memory¬Card¬(8MB)¬(for¬PlayStation®2) no slot 1 de MEMORY CARD.
+PS2_CONFIRMFORMAT	Formatar o Memory¬Card¬(8MB)¬(for¬PlayStation®2)?
+PS2_CONFIRMFORMAT2	Tem certeza de que deseja formatar o Memory¬Card¬(8MB)¬(for¬PlayStation®2) no slot 1 de MEMORY CARD?
+PS2_CONTROLLERREMOVED	O controle na porta %i foi removido. Conecte um controle na porta %i para continuar o jogo.
+PS2_CORRUPTCONTINUE	Sem excluir os dados corrompidos, você não poderá salvar seu progresso.
+PS2_DELETECOMPLETE	Exclusão concluída
+PS2_DELETEFILE	Excluir dados corrompidos
+PS2_DONOTREMOVEMEMORYCARD	Não remova o Memory¬Card¬(8MB)¬(for¬PlayStation®2) do slot 1 de MEMORY CARD, o controle, nem reinicie ou desligue o console.
+PS2_FAILEDTODELETE	Falha ao excluir! Verifique o Memory¬Card¬(8MB)¬(for¬PlayStation®2) no slot 1 de MEMORY CARD e tente novamente.
+PS2_FAILEDTOFORMAT	Falha ao formatar! Verifique o Memory¬Card¬(8MB)¬(for¬PlayStation®2) no slot 1 de MEMORY CARD e tente novamente.
+PS2_FAILEDTOLOAD	Falha ao carregar! Verifique o Memory¬Card¬(8MB)¬(for¬PlayStation®2) no slot 1 de MEMORY CARD e tente novamente.
+PS2_FAILEDTOOVERWRITE	Falha ao sobrescrever! Verifique o Memory¬Card¬(8MB)¬(for¬PlayStation®2) no slot 1 de MEMORY CARD e tente novamente.
+PS2_FAILEDTOSAVE	Falha ao salvar! Verifique o Memory¬Card¬(8MB)¬(for¬PlayStation®2) no slot 1 de MEMORY CARD e tente novamente.
+PS2_FILECORRUPTED	Os dados de %s no Memory¬Card¬(8MB)¬(for¬PlayStation®2) do slot 1 de MEMORY CARD estão corrompidos.
+PS2_FORMATTING	Formatando o Memory¬Card¬(8MB)¬(for¬PlayStation®2) no slot 1 de MEMORY CARD.
+PS2_FORMATTINGCOMPLETE	Formatação concluída
+PS2_GAMELOADING	Carregando dados.
+PS2_GAMESAVING	Salvando dados.
+PS2_MEMORYCARDISNOTFORMATTED	O Memory¬Card¬(8MB)¬(for¬PlayStation®2) no slot 1 de MEMORY CARD não está formatado.
+PS2_NOCARDINSERTED	Nenhum Memory¬Card¬(8MB)¬(for¬PlayStation®2) inserido no slot 1 de MEMORY CARD.
+PS2_NODATAAVAILABLE	Nenhum dado de %s salvo está presente no Memory¬Card¬(8MB)¬(for¬PlayStation®2) do slot 1 de MEMORY CARD.
+PS2_NOTENOUGHSPACE	Espaço livre insuficiente no Memory¬Card¬(8MB)¬(for¬PlayStation®2) no slot 1 de MEMORY CARD.
+PS2_SPACEFORADDSLOT	Espaço livre insuficiente no Memory¬Card¬(8MB)¬(for¬PlayStation®2) do slot 1 de MEMORY CARD para salvamentos adicionais. É preciso pelo menos %iKB para cada novo salvamento. Deseja sobrescrever os dados anteriores de %s?
+PS2_SPACENEEDED	%s requer %iKB de espaço livre para salvar os dados.
+PS2_SPACENEEDEDPLUS	Insira um Memory¬Card¬(8MB)¬(for¬PlayStation®2) com pelo menos %iKB de espaço livre ou libere espaço usando o navegador interno do console.
+PS3_AUTOSAVE_BOOTWARN1	%s salva os dados automaticamente em determinados pontos.
+PS3_AUTOSAVE_BOOTWARN2	Não desligue o aparelho enquanto a luz de acesso ao HD estiver piscando.
+PS3_AUTOSAVE_ENABLED	O salvamento automático foi ativado.
+PS3_AUTOSAVE_WARNING	Não desligue o aparelho enquanto o ícone acima estiver na tela ou a luz de acesso ao HD estiver piscando.
+PS3_CONTROLLERREMOVED	O controle atribuído à porta %i foi removido. Atribua um controle à porta %i para continuar o jogo.
+PS3_DELETEFROMALL	Selecione e exclua entre todos os dados de salvamento do HD.
+PS3_NOTENOUGHSPACE	Espaço insuficiente no HD para salvar os jogos.
+PS3_REDOLOAD	O carregamento falhou com um erro. Deseja tentar carregar novamente?
+PS3_REDOSAVE	O salvamento falhou com um erro. Deseja tentar salvar novamente?
+PS3_SPACENEEDED	%s requer %dKB de espaço no HD para um único salvamento. Se você optar por continuar, não poderá salvar seu progresso no jogo.
+WII_AUTOSAVE_ENABLED	%s salva seu progresso automaticamente. Quando você vir este ícone
+WII_AUTOSAVE_WARNING	o jogo está salvando na Memória do Sistema Wii. Não desligue o aparelho enquanto o ícone estiver na tela.
+WII_BROKENCARD	A Memória do Sistema Wii foi danificada. Consulte o manual de operações do Wii para mais instruções.
+WII_CHANGESOUND	A configuração de som do console Wii também será alterada. OK?
+WII_CHECKINGMEMORYCARD	Verificando a Memória do Sistema Wii
+WII_CONFIRMCREATE	Criar um novo arquivo na Memória do Sistema Wii
+WII_CONNECTNUNCHUK	Conecte o Nunchuk ao Wii Remote.
+WII_CONTINUEWITHOUTSAVING	Continuar sem salvar
+WII_CREATECOMPLETE	Criação de arquivo concluída
+WII_CREATING	Criando arquivo
+WII_DELETECOMPLETE	Arquivo excluído com sucesso da Memória do Sistema Wii
+WII_DELETEFILE	Excluir arquivo
+WII_DONOTREMOVEMEMORYCARD	Não toque no Botão Power nem no RESET.
+WII_FAILEDTOCREATE	Falha ao criar um novo arquivo na Memória do Sistema Wii
+WII_FAILEDTODELETE	Falha ao excluir o arquivo da Memória do Sistema Wii
+WII_FAILEDTOLOAD	Falha ao carregar da Memória do Sistema Wii
+WII_FAILEDTOOVERWRITE	Falha ao sobrescrever o arquivo na Memória do Sistema Wii
+WII_FAILEDTOSAVE	Falha ao salvar na Memória do Sistema Wii
+WII_FILECORRUPTED	Estes dados estão corrompidos e não podem ser usados.
+WII_GAMELOADING	Carregando.
+WII_GAMEOVERWRITING	Sobrescrevendo.
+WII_GAMESAVING	Salvamento em andamento.
+WII_LOWBATTERY	A bateria está acabando
+WII_MANAGECONFIRM	Tem certeza de que deseja voltar à Tela do Menu Wii?
+WII_MANAGEMEMORYCARD	Voltar à Tela do Menu Wii
+WII_MEMORYCARDHASNOFILE	Nenhum arquivo encontrado na Memória do Sistema Wii
+WII_NODATAAVAILABLE	Nenhum dado de %s na Memória do Sistema Wii
+WII_NOTENOUGHSPACE	Não há espaço disponível suficiente na Memória do Sistema Wii.
+WII_PRESSSTART	Pressione [[+]] para START
+WII_REMOTECOMMSINTERRUPT	A comunicação com o Wii Remote foi interrompida.
+WII_REMOTEERROR	O Wii Remote apresentou um erro. Para detalhes, consulte o manual de operações do Wii
+WII_REMOTEPRESSANY	Pressione qualquer botão do Wii Remote para continuar
+WII_SPACENEEDED	Libere 2 blocos de espaço, movendo os dados para um cartão SD ou excluindo dados na Tela de Gerenciamento de Dados.
+WII_SPACENEEDEDINODES	Mova os dados para um cartão SD ou exclua dados na Tela de Gerenciamento de Dados.
+WII_VIBRATION	Vibração
