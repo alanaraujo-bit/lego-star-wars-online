@@ -180,6 +180,8 @@ class Peer:
                     print(f'evento {eid} tipo {et}: {data.decode(errors="replace") if et == EV_TEXT else data.hex()}', flush=True)
                     if et == EV_SWAP:                      # personagem do outro antes de ele trocar
                         a.their_req, a.their_char = time.monotonic(), (a.remote[5] if a.remote else -1)
+                elif ((eid - a.rx_expect) & 0xFFFF) < 0x8000 and eid != getattr(a, 'ooo', None):
+                    a.ooo = eid; print(f'evento fora de ordem: id {eid}, esperado {a.rx_expect}', flush=True)
             a.send(a.hdr(ACK) + struct.pack('<H', a.rx_expect), frm)
         elif t == ACK:
             a.last_rx = now; nxt = struct.unpack_from('<H', d, 12)[0]
