@@ -1,4 +1,4 @@
-# Rede (etapa 6)
+# Rede (etapas 6 e 7)
 
 Transporte UDP próprio sobre Winsock (D-006), em `src/mod/net.c`, com a ponte para o jogo em `src/mod/sync.c`.
 O par de teste `tools/netpeer.py` fala o mesmo protocolo sem o jogo.
@@ -39,14 +39,14 @@ IPv4 (32 bits) + porta (16 bits) em base32 Crockford, no formato `XXXXX-XXXXX` (
 senha: é só o endereço escrito de um jeito fácil de ditar. `python tools/netpeer.py sala <ip:porta|código>`
 converte nos dois sentidos.
 
-## Protocolo (versão 1)
+## Protocolo (versão 2)
 
 Little-endian, sem padding. Todo pacote começa com o cabeçalho:
 
 | Campo | Tipo | Valor |
 |---|---|---|
 | magic | u32 | `0x4F57534C` ("LSWO") |
-| proto | u8 | 1 |
+| proto | u8 | 2 (a 1 era a da etapa 6, sem input nem eventos) |
 | type | u8 | ver abaixo |
 | rsv | u16 | 0 |
 | session | u32 | escolhido pelo cliente a cada tentativa de conexão |
@@ -56,12 +56,25 @@ Little-endian, sem padding. Todo pacote começa com o cabeçalho:
 | 1 HELLO | cliente → host | SHA-256 do exe (32), versão do mod (12, texto), nome (16, texto) | 72 |
 | 2 WELCOME | host → cliente | nome do host (16) | 28 |
 | 3 REJECT | host → cliente | motivo u8: 1 exe diferente, 2 versão do protocolo, 3 sala cheia | 13 |
-| 4 SNAP | ambos | `NetSnap` (abaixo) | 56 |
+| 4 SNAP | ambos | `NetSnap` (abaixo) | 72 |
 | 5 PING / 6 PONG | ambos | `t_ms` u32 do remetente, ecoado no PONG | 16 |
+| 7 EVT | ambos | `count u8` + `count ×` (`id u16, tipo u8, len u8, dados`) | ≤ 480 |
+| 8 ACK | ambos | `next u16`: próximo id de evento esperado | 14 |
 
-`NetSnap` (44 bytes): `seq u32, t_ms u32, level_hash u32, flags u16 (bit 0 = há jogador), yaw u16
-(0x10000 = 360°), char_id s16, hp s8, rsv u8, pos float×3, vel float×3`. `level_hash` é o FNV-1a do caminho
-da fase (`[[0x802C54]+0x128]`).
+`NetSnap` (60 bytes): `seq u32, t_ms u32, level_hash u32, flags u16 (bit 0 = há jogador), yaw u16
+(0x10000 = 360°), char_id s16, hp s8, rsv u8, pos float×3, vel float×3, held u32, pressed u32,
+move_dir u16, move_mag u8, press_seq u8, level_idx s16, rsv2 u16`. `level_hash` é o FNV-1a do caminho
+da fase (`[[0x802C54]+0x128]`); `level_idx` é o índice dela em `levels.txt` (entrada `+0x62`).
+`held`/`pressed`/`move_*`/`press_seq` são o input do P1 (ver "Boneco remoto").
+
+### Canal confiável de eventos
+
+Para o que não pode se perder (avisos agora; dano, coletáveis e objetos depois). Go-back-N com ack
+cumulativo: cada evento tem um id de 16 bits; o remetente reenvia todos os pendentes, do mais antigo em
+diante, a cada `max(60 ms, 1,5 × RTT + 20 ms)` ou logo que entra um novo; o destinatário entrega só o id
+esperado, em ordem, e responde ACK com o próximo que quer. Fila de 64 eventos de até 200 bytes por lado;
+tudo recomeça (ids em 1) a cada sessão. Tipos: `1 EV_TEXT` (aviso em texto, aparece no overlay por 6 s).
+Hoje cada lado manda um aviso quando a própria fase muda ("fulano entrou em Negotiations_a").
 
 ### Estados
 
@@ -82,12 +95,40 @@ entre os relógios é o menor `recebido − t_ms` do anel, ou seja, o pacote que
 a velocidade são interpoladas linearmente entre os dois SNAP que cercam esse instante; o yaw pelo caminho
 mais curto. Se faltar SNAP novo, extrapola pela velocidade por até 150 ms e depois segura.
 
-### Boneco remoto
+### Boneco remoto (`puppet=input`, padrão)
 
-`sync.c`, 1x por quadro no `Present`. Escreve posição (+0x5C), velocidade (+0x68) e direção (+0x58, +0x5A,
-+0x27A) no P2 local, só quando há P2, os dois estão na mesma fase e `apply_remote=1`. Escrever a velocidade
-junto mantém a integração do jogo (`pos += vel*dt`) coerente até o próximo quadro. O overlay mostra o que
-aconteceu: `no P2`, `outra fase`, `sem P2 local (F2)`, `remoto sem jogador`.
+O P2 local é dirigido pelo **input** do jogador remoto e o próprio jogo anima, move, pula e ataca
+(`puppet.c`, `research/10`):
+
+- **Envio**: depois que o jogo processa o input do P1 (`FUN_00416190`), a DLL lê os botões mantidos, os
+  recém-pressionados e o analógico; a direção vai em coordenadas de **mundo** (relativa à câmera + yaw da
+  câmera), porque cada PC tem a sua câmera. Os direcionais digitais viram analógico.
+- **Recém-pressionados**: viram lotes numerados (`press_seq`) repetidos em todos os SNAP até o próximo lote
+  (no mínimo 70 ms, ≥ 2 SNAP). Perder um SNAP não perde o pulo; apertos dentro de 70 ms entram no lote seguinte.
+- **Recebimento**: antes de o jogo processar o P2, a DLL escreve os botões no bloco de controle do P2 e o
+  analógico no dispositivo dele, convertendo a direção para a câmera **local**. O lote novo entra como
+  recém-pressionado num único quadro.
+- **Correção**: a cada quadro a posição do P2 anda em direção à amostra interpolada do remoto (constante de
+  tempo 0,12 s no plano e 0,5 s na altura, para não achatar o pulo); acima de 3 unidades de erro, teleporta.
+
+Só quando a fase está carregada nos dois PCs (mesmo `level_hash`, fora dos títulos, sem troca pedida).
+O overlay mostra `no P2 (input)` / `no P2 (salto)` com o erro antes da correção, `fase carregando`,
+`outra fase`, `sem P2 local (F2)`, `remoto sem jogador`. `puppet=pos` volta ao modo da etapa 6: escreve
+posição (+0x5C), velocidade (+0x68) e direção (+0x58, +0x5A, +0x27A) direto, sem animação.
+
+### P2 automático (`auto_join=1`)
+
+Com o remoto na mesma fase e o P2 local fora do jogo, a DLL faz o que o F2 faria, sem a tela de pausa:
+associa o teclado 2 ao slot 1 e marca o slot para entrar no quadro seguinte (`research/10`). Tenta de novo
+a cada 2 s até o P2 aparecer. Sem o remoto por 3 s (caiu ou mudou de fase), tira o P2 que ela mesma pôs.
+Com o limite de tela desligado (sempre no online), o jogo também deixa de derrubar o jogador que fica fora
+da tela (patch em `FUN_00427ec0`).
+
+### Fase (`follow_host_level=1`, cliente)
+
+O cliente compara o `level_idx` do host com o seu e, se diferem (e nenhum dos dois está nos títulos),
+pede a mesma fase com `FUN_0057a580`, a função das portas do hub, no máximo a cada 10 s. O host não segue
+ninguém. O cliente precisa estar dentro do jogo (Novo jogo/Carregar) para seguir.
 
 ## Testes feitos (cópia de trabalho, um PC, 127.0.0.1)
 
@@ -101,24 +142,34 @@ aconteceu: `no P2`, `outra fase`, `sem P2 local (F2)`, `remoto sem jogador`.
 | Jogo cliente × `netpeer.py host` | conecta, boneco no P2 |
 | Host cai e volta | cliente mostra `sem resposta, reconectando` em 3 s e reconecta 2,5 s depois que o host volta |
 | Fases diferentes | overlay `outra fase`, P2 não é movido |
+| **Etapa 7** — boneco pelo input, `netpeer` orbitando (raio 3, 1 rad/s, 10 s) | P2 corre com animação; raio 2,81–3,15, desvio rms 0,06 u, maior salto entre quadros 0,13 u (o par anda a 3 u/s, mais devagar que a corrida do personagem: a correção compensa) |
+| Pulo remoto (`--botao 40`) | P2 pula como o local: y até 0,46 |
+| P2 automático | entra ~0,3 s depois da conexão, sem tela de pausa; fica no jogo; sai 3 s depois que o remoto some |
+| Eventos com 30 % de perda e 30 ms de jitter (aviso a cada 0,5 s, 15 s) | 29 de 29 entregues, em ordem, sem duplicata |
+| Jogo cliente no hub × `netpeer host --fase 3` | cliente pede `Negotiations_a`, carrega (letreiro do Episódio I) e o P2 entra quando a fase termina de carregar; os avisos de fase chegam ao par |
 
 O protocolo foi testado nos dois papéis contra o `netpeer.py`. O teste jogo × jogo ainda não foi feito: o
 jogo não abre uma segunda instância no mesmo PC, nem sem o mod (a segunda fica na tela de carregamento
 antes do título: o laço de `FUN_004ca5b0` espera `[0x88059C]`, que a thread de carga `FUN_004c9fb0` nunca
 liga). Precisa de dois PCs: etapa 8, ou antes, se houver um segundo PC.
 
-## Limitações conhecidas (etapa 7)
+## Limitações conhecidas (resto da etapa 7)
 
-- O boneco desliza: não há animação de andar, porque estado/ação (+0x7B5) não é sincronizado. O personagem
-  (`char_id`) e a vida vão no SNAP mas ainda não são aplicados.
-- O P2 precisa ser criado à mão (F2) nos dois PCs.
-- Nada de mundo é sincronizado: inimigos, objetos, portas, troca de fase, dano.
-- Sem canal confiável ainda: eventos de gameplay (etapa 7) vão precisar de confirmação e reenvio.
+- O personagem (`char_id`) e a vida vão no SNAP mas ainda não são aplicados: se o remoto troca de
+  personagem, o P2 local continua o mesmo. Próximo passo: trocar o P2 para o membro do grupo com o mesmo
+  `char_id` (`FUN_004876a0`, `research/05`).
+- Veículos usam outro caminho de input (`FUN_00415c60`) e ainda não recebem o input remoto; ali só a
+  correção de posição age.
+- Nada de mundo é sincronizado: inimigos, objetos, portas, peças, coletáveis, dano. Cada PC simula o
+  próprio mundo (o P2 boneco também pega peças no PC de quem o vê).
+- O cliente que segue o host entra na fase pelo começo (como pela porta do hub), não no mesmo ponto.
+- O teste com dois jogos de verdade continua pendente (precisa de dois PCs).
 
 ## Em aberto
 
-- **Saída silenciosa logo após a troca para modo janela**: 2 vezes em ~13 trocas (`tools/gamectl.py janela`)
-  nesta etapa, o processo terminou 1–2 s depois do `Reset` para janela, sem evento de erro do Windows e
-  sem nada no log do mod. As 4 repetições seguidas com observador de código de saída não reproduziram.
-  Não se sabe se vem do mod (rede/overlay novos) ou da troca forçada de modo, que só os testes usam.
-  Próxima vez: capturar o código de saída e a pilha (x32dbg) antes de concluir.
+- **Saída silenciosa logo após a troca para modo janela**: com `tools/gamectl.py janela`
+  (minimizar/restaurar para forçar a perda do dispositivo), o processo às vezes termina ~1 s depois do
+  `Reset` para janela, **com código de saída 0**: 2 vezes na etapa 6 e 2 de 5 lançamentos na etapa 7.
+  Contorno: `[window] windowed=1` faz a DLL criar o dispositivo já em janela, sem o truque; nos 7
+  lançamentos seguintes assim não houve saída. A causa (provavelmente o tratamento de minimizar do jogo)
+  não foi investigada.

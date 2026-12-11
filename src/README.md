@@ -10,8 +10,9 @@ sozinho da própria pasta (D-005). C puro, Win32/x86, compilado com `zig cc` (D-
 | `mod/log.c` | `lsw-online.log` ao lado do exe (hora, thread, mensagem; recriado a cada execução) |
 | `mod/config.c` | `lsw-online.ini` ao lado do exe (`GetPrivateProfileInt`) |
 | `mod/game.c` | identificação da build, busca AOB, patches do PoC da câmera, leitura de jogadores/câmera/fase (D-012) |
-| `mod/net.c` | transporte UDP: handshake com hash do exe, snapshots, PING, reconexão, interpolação ([docs/rede.md](../docs/rede.md)) |
-| `mod/sync.c` | ponte jogo ↔ rede: manda o P1 local, move o P2 local como boneco do remoto |
+| `mod/net.c` | transporte UDP: handshake com hash do exe, snapshots, PING, reconexão, interpolação, canal confiável de eventos ([docs/rede.md](../docs/rede.md)) |
+| `mod/sync.c` | ponte jogo ↔ rede: manda o P1 local, corrige o P2 boneco, P2 automático, segue a fase do host, avisos |
+| `mod/puppet.c` | input do personagem: desvia `FUN_00416190` para capturar o P1 e injetar o input remoto no P2; entrada/saída automática do P2 ([research/10](../research/10-sincronizacao-etapa7.md)) |
 | `mod/d3d9hook.c` | hook `Direct3DCreate9` (IAT) → `CreateDevice` → `Reset`/`Present` (vtable); overlay de debug e teclas |
 | `mod/lsw-online.ini` | configuração padrão comentada |
 | `build.ps1` | compila para `build/dinput8.dll` e copia o ini |

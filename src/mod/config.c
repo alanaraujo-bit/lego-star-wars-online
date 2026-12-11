@@ -11,6 +11,7 @@ void config_load(const wchar_t *ini)
     g_cfg.follow_slot            = GetPrivateProfileIntW(L"camera",  L"follow_slot",           -1, ini);
     g_cfg.screen_limit_off       = GetPrivateProfileIntW(L"camera",  L"screen_limit_off",       0, ini);
     g_cfg.keep_running_unfocused = GetPrivateProfileIntW(L"window",  L"keep_running_unfocused", 1, ini);
+    g_cfg.windowed               = GetPrivateProfileIntW(L"window",  L"windowed",               0, ini);
     wchar_t w[64];
     GetPrivateProfileStringW(L"net", L"mode", L"off", w, 64, ini);
     g_cfg.net_mode = !_wcsicmp(w, L"host") ? 1 : !_wcsicmp(w, L"client") ? 2 : 0;
@@ -18,6 +19,10 @@ void config_load(const wchar_t *ini)
     g_cfg.net_send_hz   = GetPrivateProfileIntW(L"net", L"send_hz",        30, ini);
     g_cfg.net_interp_ms = GetPrivateProfileIntW(L"net", L"interp_ms",     100, ini);
     g_cfg.net_apply_remote = GetPrivateProfileIntW(L"net", L"apply_remote", 1, ini);
+    g_cfg.net_auto_join = GetPrivateProfileIntW(L"net", L"auto_join", 1, ini);
+    g_cfg.net_follow_level = GetPrivateProfileIntW(L"net", L"follow_host_level", 1, ini);
+    GetPrivateProfileStringW(L"net", L"puppet", L"input", w, 64, ini);
+    g_cfg.net_puppet_input = _wcsicmp(w, L"pos") != 0;
     GetPrivateProfileStringW(L"net", L"connect", L"", w, 64, ini);
     WideCharToMultiByte(CP_UTF8, 0, w, -1, g_cfg.net_connect, sizeof g_cfg.net_connect, NULL, NULL);
     GetPrivateProfileStringW(L"net", L"bind", L"0.0.0.0", w, 64, ini);

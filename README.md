@@ -45,7 +45,8 @@ O mod só conecta jogadores com este mesmo hash. Para conferir a sua cópia:
 - **Host autoritativo**: inimigos, objetos quebráveis, portas e puzzles são decididos pelo host; o cliente
   renderiza e envia input/estado.
 - **UDP** com snapshots de 30 Hz e interpolação do personagem remoto (protocolo próprio, D-006,
-  [docs/rede.md](docs/rede.md)); eventos de gameplay confirmados pelo host (etapa 7).
+  [docs/rede.md](docs/rede.md)); o jogador remoto é um P2 local movido pelo input dele, com correção de
+  posição; eventos de gameplay vão por um canal confiável e são confirmados pelo host (etapa 7).
 - Código localizado por **assinatura AOB**; dados globais por endereço fixo só depois de identificar a build (D-012);
   **handshake por hash do exe**.
 

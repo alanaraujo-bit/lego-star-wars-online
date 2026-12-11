@@ -10,19 +10,23 @@ fase, então no jogo o P2 local (boneco do remoto) orbita o P1 — dá para ver 
     python tools/netpeer.py sala 192.168.0.5:7777 | sala 1A2B3-C4D5E
 
 Opções: --name NOME  --raio 3.0  --hz 30  --perda 0.1 (fração de snapshots descartados)
+        --parado (fica no centro, sem analógico)  --botao 8 --a-cada 2 (aperta o botão HEX a cada N s)
+        --fase N (índice de levels.txt que este par diz estar; padrão: o mesmo do jogo)
+        --evento 2 (manda um aviso EV_TEXT pelo canal confiável a cada N s; --perda também o afeta)
         --jitter 40 (atraso aleatório extra em ms)  --segundos N  --hash-errado
         --exe CAMINHO (exe cujo SHA-256 vai no HELLO; padrão: cópia de trabalho)
 """
 import argparse, hashlib, heapq, math, os, random, socket, struct, sys, time
 
-MAGIC, PROTO = 0x4F57534C, 1
-HELLO, WELCOME, REJECT, SNAP, PING, PONG = range(1, 7)
+MAGIC, PROTO = 0x4F57534C, 2
+HELLO, WELCOME, REJECT, SNAP, PING, PONG, EVT, ACK = range(1, 9)
+EV_TEXT = 1
 HDR = struct.Struct('<IBBHI')                      # magic, proto, type, rsv, session
-SNAPF = struct.Struct('<IIIHHhbB3f3f')             # NetSnap, 44 bytes
+SNAPF = struct.Struct('<IIIHHhbB3f3fIIHBBhH')      # NetSnap, 60 bytes (proto 2: + input e fase)
 REASONS = {1: 'exe diferente (hash)', 2: 'versão do protocolo', 3: 'sala cheia'}
 B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
 EXE = r'C:\Games\LEGO Star Wars - work\LEGOStarWarsSaga.exe'
-assert SNAPF.size == 44
+assert SNAPF.size == 60
 
 def room_encode(ip, port):
     v = (struct.unpack('>I', socket.inet_aton(ip))[0] << 16) | port
@@ -60,11 +64,26 @@ class Peer:
         a.remote = None; a.rtt = 0; a.rx = a.tx = a.dropped = 0; a.angle = 0.0
         a.t0 = time.monotonic(); a.outq = []
         a.peer_name = ''
+        a.last_press, a.press_seq, a.center, a.yaw0, a.jump_t = time.monotonic(), 0, None, 0, -9.0
+        a.rx_expect, a.ev_id, a.evq, a.ev_sent, a.last_ev, a.ev_tx, a.ev_rx = 1, 1, [], 0, 0, 0, 0
 
     def now(a): return int((time.monotonic() - a.t0) * 1000)
 
+    def level(a, r):
+        if a.args.fase is not None: return a.args.fase
+        return r[19] if r else -1
+
+    def events(a, now):
+        """Canal confiável: gera avisos (--evento) e reenvia os pendentes a cada 60 ms."""
+        if a.args.evento and now - a.last_ev >= a.args.evento * 1000:
+            a.last_ev = now; txt = f'aviso {a.ev_id} do netpeer'.encode()
+            a.evq.append((a.ev_id, EV_TEXT, txt)); a.ev_id = (a.ev_id + 1) & 0xFFFF; a.ev_tx += 1
+        if a.evq and now - a.ev_sent >= 60:
+            body = b''.join(struct.pack('<HBB', i, t, len(x)) + x for i, t, x in a.evq[:20])
+            a.send(a.hdr(EVT) + bytes([min(len(a.evq), 20)]) + body, a.peer); a.ev_sent = now
+
     def send(a, data, addr, snap=False):
-        if snap and random.random() < a.args.perda: a.dropped += 1; return
+        if (snap or data[5] == EVT) and random.random() < a.args.perda: a.dropped += 1; return
         delay = random.uniform(0, a.args.jitter) / 1000 if a.args.jitter else 0
         heapq.heappush(a.outq, (time.monotonic() + delay, id(data), data, addr))
 
@@ -86,6 +105,7 @@ class Peer:
             if not same or sess != a.session or not a.connected:
                 print(f'cliente {name} {frm} entrou, sessão {sess:08x}')
                 a.peer, a.session, a.peer_name, a.remote = frm, sess, name, None
+                a.rx_expect, a.ev_id, a.evq = 1, 1, []
             a.connected, a.last_rx = True, now
             a.send(a.hdr(WELCOME) + a.args.name.encode()[:15].ljust(16, b'\0'), frm)
         elif not same or sess != a.session: return
@@ -93,6 +113,7 @@ class Peer:
             a.last_rx = now
             if not a.connected:
                 a.connected = True; a.peer_name = d[12:28].split(b'\0')[0].decode(errors='replace')
+                a.rx_expect, a.ev_id, a.evq = 1, 1, []
                 print(f'conectado ao host {a.peer_name} {a.peer}')
         elif t == REJECT and not a.host:
             print('recusado pelo host:', REASONS.get(d[12], d[12])); a.rejected = d[12]
@@ -100,6 +121,17 @@ class Peer:
             a.last_rx = now; a.remote = SNAPF.unpack_from(d, 12)
         elif t == PING:
             a.last_rx = now; a.send(a.hdr(PONG) + d[12:16], frm)
+        elif t == EVT:                               # entrega em ordem e confirma (ack cumulativo)
+            a.last_rx = now; q, cnt = 13, d[12]
+            for _ in range(cnt):
+                eid, et, ln = struct.unpack_from('<HBB', d, q); data = d[q + 4:q + 4 + ln]; q += 4 + ln
+                if eid == a.rx_expect:
+                    a.rx_expect = (a.rx_expect + 1) & 0xFFFF; a.ev_rx += 1
+                    print(f'evento {eid} tipo {et}: {data.decode(errors="replace") if et == EV_TEXT else data.hex()}', flush=True)
+            a.send(a.hdr(ACK) + struct.pack('<H', a.rx_expect), frm)
+        elif t == ACK:
+            a.last_rx = now; nxt = struct.unpack_from('<H', d, 12)[0]
+            a.evq = [e for e in a.evq if ((e[0] - nxt) & 0xFFFF) < 0x8000]     # ids < nxt confirmados
         elif t == PONG:
             a.last_rx = now; a.rtt = now - struct.unpack_from('<I', d, 12)[0]
 
@@ -107,7 +139,22 @@ class Peer:
         a.seq += 1
         r = a.remote
         if not r or not (r[3] & 1):
-            return SNAPF.pack(a.seq, a.now(), r[2] if r else 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+            return SNAPF.pack(a.seq, a.now(), r[2] if r else 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                              a.level(r), 0)
+        mono = time.monotonic()
+        if a.args.a_cada and mono - a.last_press >= a.args.a_cada:
+            a.last_press = mono; a.press_seq = (a.press_seq + 1) & 0xFF
+            print(f'aperta {a.args.botao:#x} (lote {a.press_seq})', flush=True)
+            if a.args.botao & 0x40: a.jump_t = mono          # 0x40 = pulo: simula o arco no y
+        btn = int(a.args.botao)
+        t = mono - a.jump_t
+        jy, jvy = (2.3 * t - 2.875 * t * t, 2.3 - 5.75 * t) if 0 <= t <= 0.8 else (0.0, 0.0)
+        if a.args.parado:
+            if not a.center or a.center[3] != r[2]:          # recentra ao lado do P1 a cada fase nova
+                a.center = (r[8] + a.args.raio, r[9], r[10], r[2])
+            cx, cy, cz, _ = a.center
+            return SNAPF.pack(a.seq, a.now(), r[2], 1, a.yaw0, r[5], r[6], 0, cx, cy + jy, cz, 0, jvy, 0,
+                              0, btn, a.yaw0, 0, a.press_seq, a.level(r), 0)
         w = 1.0                                     # rad/s
         a.angle += w * dt
         cx, cy, cz = r[8], r[9], r[10]
@@ -115,7 +162,8 @@ class Peer:
         x, z = cx + R * math.cos(a.angle), cz + R * math.sin(a.angle)
         vx, vz = -R * w * math.sin(a.angle), R * w * math.cos(a.angle)
         yaw = int((math.atan2(vx, vz) / (2 * math.pi)) * 65536) & 0xFFFF
-        return SNAPF.pack(a.seq, a.now(), r[2], 1, yaw, r[5], r[6], 0, x, cy, z, vx, 0.0, vz)
+        return SNAPF.pack(a.seq, a.now(), r[2], 1, yaw, r[5], r[6], 0, x, cy + jy, z, vx, jvy, vz,
+                          0, btn, yaw, 255, a.press_seq, a.level(r), 0)
 
     def run(a):
         a.rejected = 0
@@ -139,6 +187,7 @@ class Peer:
                 a.send(a.hdr(SNAP) + a.my_snap(mono - last_t), a.peer, snap=True); last_t = mono
                 next_snap += interval
                 if next_snap < mono: next_snap = mono + interval
+            if a.connected: a.events(now)
             if a.connected and now - a.last_ping >= 1000:
                 a.send(a.hdr(PING) + struct.pack('<I', now), a.peer); a.last_ping = now
             a.flush()
@@ -147,7 +196,7 @@ class Peer:
                 r = a.remote
                 pos = f'({r[8]:.2f}, {r[9]:.2f}, {r[10]:.2f}) fase {r[2]:08x} jogador {r[3] & 1}' if r else '-'
                 print(f'{"conectado" if a.connected else "desconectado"}  rtt {a.rtt} ms  rx {a.rx} tx {a.tx} '
-                      f'descartados {a.dropped}  remoto {pos}', flush=True)
+                      f'descartados {a.dropped}  eventos {a.ev_tx}/{a.ev_rx} pendentes {len(a.evq)}  remoto {pos}', flush=True)
             time.sleep(0.002)
 
 def main():
@@ -164,6 +213,11 @@ def main():
     ap.add_argument('--segundos', type=float, default=0)
     ap.add_argument('--hash-errado', action='store_true')
     ap.add_argument('--exe', default=EXE)
+    ap.add_argument('--parado', action='store_true')
+    ap.add_argument('--fase', type=int, default=None)
+    ap.add_argument('--evento', type=float, default=0)
+    ap.add_argument('--botao', type=lambda v: int(v, 16), default=0)
+    ap.add_argument('--a-cada', type=float, default=0)
     args = ap.parse_args()
     if args.modo == 'sala':
         r = room_decode(args.alvo) if '.' not in args.alvo else None

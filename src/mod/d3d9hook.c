@@ -39,7 +39,7 @@ static int patch_ptr(void **slot, void *val, void **old)
 
 /* ---- overlay ---- */
 #define TEX_W 640
-#define TEX_H 144
+#define TEX_H 190
 static IDirect3DTexture9     *g_tex;
 static IDirect3DStateBlock9  *g_sb;
 static HDC g_dc; static HBITMAP g_bmp; static uint32_t *g_bits; static HFONT g_font;
@@ -58,12 +58,13 @@ static void overlay_text(wchar_t *out, size_t cap)
     if (v.has[1]) swprintf(p2, 64, L"(%.2f, %.2f, %.2f)", v.pos[1][0], v.pos[1][1], v.pos[1][2]);
     NetStatus ns; net_status(&ns);
     SyncView sv; sync_view(&sv);
-    wchar_t remote[128] = L"";
+    wchar_t remote[288] = L"";
     if (ns.state == NET_CONNECTED) {
         if (sv.valid)
-            swprintf(remote, 128, L"remoto (%.2f, %.2f, %.2f) %hs  buffer %d ms  rtt %d ms  rx %u tx %u",
-                     sv.s.pos[0], sv.s.pos[1], sv.s.pos[2], sv.applied, sv.buffer_ms, ns.rtt_ms, ns.rx, ns.tx);
-        else swprintf(remote, 128, L"remoto: aguardando snapshots  rtt %d ms", ns.rtt_ms);
+            swprintf(remote, 288, L"remoto (%.2f, %.2f, %.2f) %hs  erro %.2f  btn %x\n%hs  buffer %d ms  rtt %d ms  eventos %u/%u (+%u)%hs%hs",
+                     sv.s.pos[0], sv.s.pos[1], sv.s.pos[2], sv.applied, sv.err, sv.s.held, sv.join, sv.buffer_ms, ns.rtt_ms,
+                     ns.ev_tx, ns.ev_rx, ns.ev_resent, sv.notice[0] ? L"\naviso: " : L"", sv.notice);
+        else swprintf(remote, 288, L"remoto: aguardando snapshots  rtt %d ms", ns.rtt_ms);
     }
     if (v.has[0] && v.has[1]) {
         float dx = v.pos[0][0] - v.pos[1][0], dz = v.pos[0][2] - v.pos[1][2];
@@ -99,7 +100,7 @@ static int gdi_init(void)
 
 static void overlay_update(void)
 {
-    wchar_t txt[640]; overlay_text(txt, 640);
+    wchar_t txt[1024]; overlay_text(txt, 1024);
     memset(g_bits, 0, TEX_W * TEX_H * 4);
     RECT r = {6, 4, TEX_W - 4, TEX_H - 2};
     DrawTextW(g_dc, txt, -1, &r, DT_LEFT | DT_TOP | DT_NOPREFIX);
@@ -208,8 +209,29 @@ static HRESULT STDMETHODCALLTYPE h_Present(IDirect3DDevice9 *dev, const RECT *a,
     return o_Present(dev, a, b, w, r);
 }
 
+/* [window] windowed=1: cria/recria o dispositivo já em janela. Evita o truque de minimizar/restaurar
+ * (tools/gamectl.py janela), que às vezes fazia o jogo fechar sozinho. pp aponta para a cópia do
+ * renderizador ([0x29765E8]+0x138), então o jogo passa a "saber" que está em janela. */
+#define A_REND 0x29765E8u
+static void force_windowed(HWND w, D3DPRESENT_PARAMETERS *pp)
+{
+    if (!g_cfg.windowed || !pp) return;
+    pp->Windowed = TRUE;
+    pp->FullScreen_RefreshRateInHz = 0;
+    uint32_t rend = *(volatile uint32_t *)A_REND;
+    if (rend) { *(volatile uint8_t *)(rend + 0x65C) = 1; *(volatile uint8_t *)(rend + 0x66E) = 1; }
+    HWND hw = w ? w : pp->hDeviceWindow;
+    if (!hw || !pp->BackBufferWidth) return;
+    LONG st = (GetWindowLongW(hw, GWL_STYLE) & ~WS_POPUP) | WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+    SetWindowLongW(hw, GWL_STYLE, st);
+    RECT r = {0, 0, (LONG)pp->BackBufferWidth, (LONG)pp->BackBufferHeight};
+    AdjustWindowRect(&r, st, FALSE);
+    SetWindowPos(hw, HWND_NOTOPMOST, 80, 60, r.right - r.left, r.bottom - r.top, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+}
+
 static HRESULT STDMETHODCALLTYPE h_Reset(IDirect3DDevice9 *dev, D3DPRESENT_PARAMETERS *pp)
 {
+    force_windowed(NULL, pp);
     if (g_sb) { IDirect3DStateBlock9_Release(g_sb); g_sb = NULL; }
     g_bb_h = 0;
     HRESULT hr = o_Reset(dev, pp);
@@ -221,6 +243,7 @@ static HRESULT STDMETHODCALLTYPE h_Reset(IDirect3DDevice9 *dev, D3DPRESENT_PARAM
 static HRESULT STDMETHODCALLTYPE h_CreateDevice(IDirect3D9 *d3d, UINT ad, D3DDEVTYPE t, HWND w, DWORD f,
                                                 D3DPRESENT_PARAMETERS *pp, IDirect3DDevice9 **out)
 {
+    force_windowed(w, pp);
     HRESULT hr = o_CreateDevice(d3d, ad, t, w, f, pp, out);
     LOG("CreateDevice: %08lx dev %p (janela=%d %ux%u)", hr, out ? *out : NULL, pp ? pp->Windowed : -1,
         pp ? pp->BackBufferWidth : 0, pp ? pp->BackBufferHeight : 0);

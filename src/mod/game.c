@@ -16,7 +16,7 @@
 #define A_NOFOCUS   0x2975C44u  /* 1 = -NoFocus_Process */
 #define OFF_POS     0x5C
 
-static uint8_t *g_text; static size_t g_text_size;
+uint8_t *g_text; size_t g_text_size;   /* .text do exe (puppet.c também varre) */
 
 int game_identify(void)
 {
@@ -51,7 +51,7 @@ int safe_read(const void *addr, void *out, size_t n)
 }
 
 /* "83 EC ?? 56" -> bytes + máscara. Retorna o endereço se houver exatamente 1 ocorrência no .text. */
-static uint8_t *aob_unique(const char *sig)
+uint8_t *aob_unique(const char *sig)
 {
     uint8_t pat[128]; uint8_t msk[128]; int n = 0;
     for (const char *p = sig; *p && n < 128;) {
@@ -69,7 +69,7 @@ static uint8_t *aob_unique(const char *sig)
     return count == 1 ? hit : NULL;
 }
 
-static int write_code(uint8_t *at, const uint8_t *data, size_t n)
+int write_code(uint8_t *at, const uint8_t *data, size_t n)
 {
     DWORD old;
     if (!VirtualProtect(at, n, PAGE_EXECUTE_READWRITE, &old)) return 0;
@@ -84,6 +84,7 @@ static uint8_t *s_limit;             /* FUN_00415770: 83 EC 14 -> C3 */
 static uint8_t *s_cam[2];            /* mov eax,[0x7F3B14] (A1 14 3B 7F 00) -> mov eax,slot */
 static const uint8_t LIMIT_ORIG[3] = {0x83, 0xEC, 0x14};
 static const uint8_t FOCUS_ORIG[5] = {0xA1, 0x14, 0x3B, 0x7F, 0x00};
+static uint8_t *s_drop;              /* FUN_00427ec0: jne (75 2B) -> jmp (EB 2B): não tira jogador fora da tela */
 static int g_cam_slot = -1, g_limit_off = 0;
 
 int patches_init(void)
@@ -93,9 +94,11 @@ int patches_init(void)
     s_cam[0] = aob_unique("A1 14 3B 7F 00 DD D9 DD 05");
     uint8_t *c2 = aob_unique("89 44 BC 10 A1 14 3B 7F 00");
     s_cam[1] = c2 ? c2 + 4 : NULL;
+    uint8_t *dr = aob_unique("83 3D 14 3B 7F 00 FF 75 2B D9 05 34 67 7F 00");
+    s_drop = dr && dr[7] == 0x75 ? dr + 7 : NULL;
     if (s_limit && memcmp(s_limit, LIMIT_ORIG, 3)) s_limit = NULL;
     for (int i = 0; i < 2; i++) if (s_cam[i] && memcmp(s_cam[i], FOCUS_ORIG, 5)) s_cam[i] = NULL;
-    LOG("AOB: limite %p, camera %p / %p", s_limit, s_cam[0], s_cam[1]);
+    LOG("AOB: limite %p, camera %p / %p, saida fora da tela %p", s_limit, s_cam[0], s_cam[1], s_drop);
     return s_limit && s_cam[0] && s_cam[1];
 }
 
@@ -117,6 +120,9 @@ int patch_screen_limit(int off)
     uint8_t b[3]; memcpy(b, LIMIT_ORIG, 3);
     if (off) b[0] = 0xC3;
     int ok = write_code(s_limit, b, 3);
+    /* Com a câmera em cada um, o outro jogador fica fora da tela e o jogo o tiraria da partida
+     * depois de um tempo (fim de FUN_00427ec0 -> FUN_00427cd0). Vai junto com o limite de tela. */
+    if (s_drop) { uint8_t j = off ? 0xEB : 0x75; ok = write_code(s_drop, &j, 1) && ok; }
     if (ok) g_limit_off = off;
     LOG("patch limite de tela: %s", off ? "desligado" : "original");
     return ok;
@@ -183,6 +189,66 @@ int game_player_write(int slot, const float pos[3], const float vel[3], uint16_t
     return safe_write((void *)(o + OFF_POS), pos, 12) && safe_write((void *)(o + OFF_VEL), vel, 12) &&
            safe_write((void *)(o + OFF_YAW), &yaw, 2) && safe_write((void *)(o + OFF_YAW + 2), &yaw, 2) &&
            safe_write((void *)(o + 0x27A), &yaw, 2);
+}
+
+int game_player_setpos(int slot, const float pos[3])
+{
+    uint32_t o = player_obj(slot);
+    return o && safe_write((void *)(o + OFF_POS), pos, 12);
+}
+
+/* Fases (research/06): tabela levels.txt em [0x951B98], 0x130 bytes por entrada, contagem [0x951BA4];
+ * +0x40 nome, +0x62 índice. [0x951BA0] = troca pedida (FUN_00491d50 dispara a transição). */
+#define A_LEVELS     0x951B98u
+#define A_LEVELS_N   0x951BA4u
+#define A_LEVEL_REQ  0x951BA0u
+
+static uint32_t level_entry(void)
+{
+    uint32_t world = 0, entry = 0;
+    if (!safe_read((void *)A_WORLD, &world, 4) || !world || !safe_read((void *)(world + 0x128), &entry, 4)) return 0;
+    return entry;
+}
+
+int game_level_index(void)
+{
+    uint32_t e = level_entry(); int16_t idx = -1;
+    if (!e || !safe_read((void *)(e + 0x62), &idx, 2)) return -1;
+    return idx;
+}
+
+int game_level_name(int idx, char *out, int n)
+{
+    uint32_t base = 0, cnt = 0;
+    out[0] = 0;
+    if (!safe_read((void *)A_LEVELS, &base, 4) || !safe_read((void *)A_LEVELS_N, &cnt, 4) || !base ||
+        idx < 0 || (uint32_t)idx >= cnt || n < 2) return 0;
+    char tmp[32] = {0};
+    if (!safe_read((void *)(base + (uint32_t)idx * 0x130 + 0x40), tmp, 31)) return 0;
+    strncpy(out, tmp, (size_t)n - 1); out[n - 1] = 0;
+    return 1;
+}
+
+int game_level_pending(void)
+{
+    uint32_t r = 0;
+    return safe_read((void *)A_LEVEL_REQ, &r, 4) && r != 0;
+}
+
+/* FUN_0057a580(idx): o mesmo pedido que as portas do hub e os scripts GoToNewLevel fazem */
+int game_request_level(int idx)
+{
+    static void (__cdecl *req)(int);
+    static int looked;
+    if (!looked) {
+        looked = 1;
+        req = (void (__cdecl *)(int))aob_unique("8B 44 24 04 8B 0D 6C D8 93 00 69 C0 30 01 00 00");
+        LOG("FUN_0057a580 (troca de fase) em %p", (void *)req);
+    }
+    uint32_t cnt = 0;
+    if (!req || !safe_read((void *)A_LEVELS_N, &cnt, 4) || idx <= 0 || (uint32_t)idx >= cnt) return 0;
+    req(idx);
+    return 1;
 }
 
 uint32_t game_level_hash(void)

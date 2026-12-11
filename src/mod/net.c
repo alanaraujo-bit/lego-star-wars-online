@@ -16,14 +16,14 @@
 #include <ctype.h>
 
 #define NET_MAGIC  0x4F57534Cu   /* "LSWO" */
-#define NET_PROTO  1
+#define NET_PROTO  2   /* 2: NetSnap com input (etapa 7) */
 #define TIMEOUT_MS 3000
 #define RING       64
 #ifndef SIO_UDP_CONNRESET
 #define SIO_UDP_CONNRESET _WSAIOW(IOC_VENDOR, 12)
 #endif
 
-enum { PK_HELLO = 1, PK_WELCOME, PK_REJECT, PK_SNAP, PK_PING, PK_PONG };
+enum { PK_HELLO = 1, PK_WELCOME, PK_REJECT, PK_SNAP, PK_PING, PK_PONG, PK_EVT, PK_ACK };
 enum { REJ_HASH = 1, REJ_PROTO, REJ_FULL };
 
 #pragma pack(push, 1)
@@ -31,9 +31,25 @@ typedef struct { uint32_t magic; uint8_t proto, type; uint16_t rsv; uint32_t ses
 typedef struct { PkHdr h; uint8_t sha[32]; char mod_ver[12]; char name[16]; } PkHello;           /* 72 */
 typedef struct { PkHdr h; char name[16]; } PkWelcome;                                              /* 28 */
 typedef struct { PkHdr h; uint8_t reason; } PkReject;                                              /* 13 */
-typedef struct { PkHdr h; NetSnap s; } PkSnap;                                                     /* 56 */
+typedef struct { PkHdr h; NetSnap s; } PkSnap;                                                     /* 72 */
 typedef struct { PkHdr h; uint32_t t_ms; } PkPing;                                                 /* 16 */
+typedef struct { PkHdr h; uint8_t count; } PkEvt;          /* + count x (u16 id, u8 type, u8 len, dados) */
+typedef struct { PkHdr h; uint16_t next; } PkAck;          /* 14: próximo id esperado (ack cumulativo) */
 #pragma pack(pop)
+
+/* ---- canal confiável de eventos (go-back-N com ack cumulativo) ----
+ * Cada evento recebe um id de 16 bits. O remetente reenvia, do mais antigo sem ack em diante, a cada
+ * EV_RESEND_MS (ou ~1,5 RTT); o destinatário entrega só o id esperado, em ordem, e responde com o
+ * próximo id que quer. Duplicados e fora de ordem são descartados (vão chegar de novo). */
+#define EVQ           64
+#define EV_RESEND_MS  60
+#define EV_PKT_MAX    480
+typedef struct { uint16_t id; uint8_t type, len; uint8_t data[NET_EV_MAX]; } Ev;
+static Ev       g_out[EVQ];  static int g_out_n;  static uint16_t g_out_id = 1;   /* sob g_cs */
+static Ev       g_in[EVQ];   static int g_in_n, g_in_head;                        /* sob g_cs */
+static uint16_t s_rx_expect = 1;
+static uint32_t s_ev_sent_ms;
+static int      s_ev_dirty;
 
 typedef struct { NetSnap s; uint32_t recv; } RSnap;
 
@@ -150,6 +166,14 @@ static void ring_clear(void)
     LeaveCriticalSection(&g_cs);
 }
 
+static void ev_reset(void)          /* nova sessão: ids recomeçam, pendentes velhos não valem mais */
+{
+    EnterCriticalSection(&g_cs);
+    g_out_n = 0; g_out_id = 1; g_in_n = 0; g_in_head = 0;
+    LeaveCriticalSection(&g_cs);
+    s_rx_expect = 1; s_ev_dirty = 0;
+}
+
 static void hdr(PkHdr *h, int type)
 {
     h->magic = NET_MAGIC; h->proto = NET_PROTO; h->type = (uint8_t)type; h->rsv = 0; h->session = s_session;
@@ -213,7 +237,7 @@ static void on_packet(const uint8_t *b, int n, const struct sockaddr_in *from, u
         }
         if (!same || h->session != s_session || g_st.state != NET_CONNECTED) {
             if (s_had_peer) g_st.reconnects++;
-            s_peer = *from; s_has_peer = s_had_peer = 1; s_session = h->session; ring_clear();
+            s_peer = *from; s_has_peer = s_had_peer = 1; s_session = h->session; ring_clear(); ev_reset();
             memcpy(s_peer_name, p->name, 16); s_peer_name[16] = 0;
             strcpy(s_peer_addr, who);
             LOG("rede: cliente %s (%s, mod %.12s) entrou, sessao %08x", s_peer_name, who, p->mod_ver, s_session);
@@ -229,7 +253,7 @@ static void on_packet(const uint8_t *b, int n, const struct sockaddr_in *from, u
         s_last_rx = now;
         if (g_st.state != NET_CONNECTED) {
             memcpy(s_peer_name, ((const PkWelcome *)b)->name, 16); s_peer_name[16] = 0;
-            ring_clear(); s_last_ping = 0;
+            ring_clear(); ev_reset(); s_last_ping = 0;
             connected_text();
         }
         break;
@@ -260,6 +284,39 @@ static void on_packet(const uint8_t *b, int n, const struct sockaddr_in *from, u
         if (!same || h->session != s_session || n < (int)sizeof(PkPing)) return;
         s_last_rx = now;
         PkPing p = *(const PkPing *)b; p.h.type = PK_PONG; send_to(&p, sizeof p, from);
+        break;
+    }
+    case PK_EVT: {
+        if (!same || h->session != s_session || g_st.state != NET_CONNECTED || n < (int)sizeof(PkEvt)) return;
+        s_last_rx = now;
+        const uint8_t *q = b + sizeof(PkEvt), *end = b + n;
+        for (int k = 0; k < ((const PkEvt *)b)->count && q + 4 <= end; k++) {
+            uint16_t id; memcpy(&id, q, 2);
+            uint8_t type = q[2], len = q[3];
+            if (len > NET_EV_MAX || q + 4 + len > end) break;
+            if (id == s_rx_expect) {
+                EnterCriticalSection(&g_cs);
+                if (g_in_n < EVQ) {
+                    Ev *e = &g_in[(g_in_head + g_in_n) % EVQ];
+                    e->id = id; e->type = type; e->len = len; memcpy(e->data, q + 4, len);
+                    g_in_n++; s_rx_expect++; g_st.ev_rx++;
+                }
+                LeaveCriticalSection(&g_cs);   /* fila cheia: não confirma; o remetente reenvia */
+            }
+            q += 4 + len;
+        }
+        PkAck a; hdr(&a.h, PK_ACK); a.next = s_rx_expect; send_to(&a, sizeof a, from);
+        break;
+    }
+    case PK_ACK: {
+        if (!same || h->session != s_session || g_st.state != NET_CONNECTED || n < (int)sizeof(PkAck)) return;
+        s_last_rx = now;
+        uint16_t next = ((const PkAck *)b)->next;
+        EnterCriticalSection(&g_cs);
+        int k = 0;
+        while (k < g_out_n && (int16_t)(g_out[k].id - next) < 0) k++;   /* ids < next estão confirmados */
+        if (k) { memmove(g_out, g_out + k, (size_t)(g_out_n - k) * sizeof(Ev)); g_out_n -= k; }
+        LeaveCriticalSection(&g_cs);
         break;
     }
     case PK_PONG: {
@@ -297,6 +354,28 @@ static int resolve_target(void)
     s_has_peer = 1;
     addr_str(&s_peer, s_peer_addr, sizeof s_peer_addr);
     return 1;
+}
+
+static void send_events(uint32_t now)
+{
+    uint8_t pkt[EV_PKT_MAX]; PkEvt *p = (PkEvt *)pkt; int n = sizeof(PkEvt), cnt = 0, resent = 0;
+    EnterCriticalSection(&g_cs);
+    s_ev_dirty = 0;
+    for (int k = 0; k < g_out_n && cnt < 255; k++) {
+        const Ev *e = &g_out[k];
+        if (n + 4 + e->len > EV_PKT_MAX) break;
+        memcpy(pkt + n, &e->id, 2); pkt[n + 2] = e->type; pkt[n + 3] = e->len; memcpy(pkt + n + 4, e->data, e->len);
+        n += 4 + e->len; cnt++;
+        if (e->type & 0x80) resent++;
+    }
+    for (int k = 0; k < cnt; k++) g_out[k].type |= 0x80;          /* marca "já enviado" (bit alto, só local) */
+    g_st.ev_resent += (uint32_t)resent;
+    LeaveCriticalSection(&g_cs);
+    if (!cnt) return;
+    for (int k = 0, q = sizeof(PkEvt); k < cnt; k++) { pkt[q + 2] &= 0x7F; q += 4 + pkt[q + 3]; }
+    hdr(&p->h, PK_EVT); p->count = (uint8_t)cnt;
+    send_to(pkt, n, &s_peer);
+    s_ev_sent_ms = now;
 }
 
 static DWORD WINAPI net_thread(LPVOID unused)
@@ -341,7 +420,7 @@ static DWORD WINAPI net_thread(LPVOID unused)
         }
 
         if (g_st.state == NET_CONNECTED && now - s_last_rx > TIMEOUT_MS) {
-            ring_clear();
+            ring_clear(); ev_reset();
             if (s_is_host) { s_has_peer = 0; listen_text(", o cliente caiu"); }
             else {
                 g_st.reconnects++; s_session = new_session();
@@ -361,6 +440,9 @@ static DWORD WINAPI net_thread(LPVOID unused)
                 next_snap += interval;
                 if ((int32_t)(now - next_snap) > 0) next_snap = now + interval;
             }
+            uint32_t resend = (uint32_t)(g_st.rtt_ms * 3 / 2 + 20);
+            if (resend < EV_RESEND_MS) resend = EV_RESEND_MS;
+            if (s_ev_dirty || now - s_ev_sent_ms >= resend) send_events(now);
             if (now - s_last_ping >= 1000) {
                 PkPing p; hdr(&p.h, PK_PING); p.t_ms = now; send_to(&p, sizeof p, &s_peer); s_last_ping = now;
             }
@@ -388,6 +470,33 @@ void net_start(void)
 void net_status(NetStatus *out)
 {
     EnterCriticalSection(&g_cs); *out = g_st; LeaveCriticalSection(&g_cs);
+}
+
+int net_event_send(uint8_t type, const void *data, int len)
+{
+    if (len < 0 || len > NET_EV_MAX || (type & 0x80)) return 0;
+    int ok = 0;
+    EnterCriticalSection(&g_cs);
+    if (g_st.state == NET_CONNECTED && g_out_n < EVQ) {
+        Ev *e = &g_out[g_out_n++];
+        e->id = g_out_id++; e->type = type; e->len = (uint8_t)len; memcpy(e->data, data, (size_t)len);
+        g_st.ev_tx++; s_ev_dirty = 1; ok = 1;
+    }
+    LeaveCriticalSection(&g_cs);
+    return ok;
+}
+
+int net_event_poll(uint8_t *type, void *data, int *len)
+{
+    int ok = 0;
+    EnterCriticalSection(&g_cs);
+    if (g_in_n) {
+        const Ev *e = &g_in[g_in_head];
+        *type = e->type; *len = e->len; memcpy(data, e->data, e->len);
+        g_in_head = (g_in_head + 1) % EVQ; g_in_n--; ok = 1;
+    }
+    LeaveCriticalSection(&g_cs);
+    return ok;
 }
 
 void net_set_local(const NetSnap *s)

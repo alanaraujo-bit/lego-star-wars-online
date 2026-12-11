@@ -182,3 +182,17 @@ repositório. No Windows, `XDG_CONFIG_HOME`/`XDG_CACHE_HOME` precisam apontar pa
   ponteiro inválido durante carregamento de fase não derruba o jogo.
 - Isto ajusta o "nunca por endereço fixo" do README: a regra vale para código; para dados, a garantia é a
   checagem da build. Se um dia suportarmos outra build (Steam), os dados também passam a AOB.
+
+## D-014 — Jogador remoto movido pelo input, com correção de posição · ADOTADA · 2026-12-11
+
+Na etapa 6 o P2 local recebia posição/velocidade/direção do remoto: suave (desvio rms 0,006 u), mas
+deslizando, sem animação, pulo nem ataque. Sincronizar cada estado de animação (+0x7B5 e tabela de ações)
+exigiria mapear dezenas de estados e efeitos.
+
+Adotado: o P2 recebe o **input** do remoto (botões, recém-pressionados em lotes repetidos e analógico em
+coordenadas de mundo) no mesmo ponto em que o jogo lê o input do personagem (`FUN_00416190`); o jogo
+anima e executa as ações. A posição é puxada de volta à amostra interpolada (0,12 s no plano, 0,5 s na
+altura, teleporte acima de 3 u), porque a física local diverge. Custo: o desvio rms subiu para ~0,06 u no
+teste sintético e o P2 local interage com o mundo local (pega peças, aperta botões). Por isso o mundo terá
+de ser decidido pelo host (etapa 7, parte 2). `puppet=pos` mantém o modo antigo para comparação.
+O número D-013 ficou reservado para a decisão de entrega da tradução pt-BR (sessão paralela).
