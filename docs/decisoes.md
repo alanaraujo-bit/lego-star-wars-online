@@ -139,3 +139,14 @@ projeto precisa).
 O `npm` bloqueou o install script do `frida` (dependência opcional do REA para análise dinâmica). Não é
 necessário para a análise estática; a instrumentação dinâmica deste projeto será feita pela nossa DLL e pelo
 x32dbg. Reavaliar se algum fluxo do REA exigir Frida.
+
+## D-011 — Dump complementar com Ghidra headless · ADOTADA · 2026-12-11
+
+A análise automática do Ghidra via REA cobre ~61 % do `.text`: handlers referenciados só por tabelas
+(condições/ações de script, chaves de `.txt`) não viram função. Para a etapa 2 foi usado um segundo
+caminho, somente leitura: `analyzeHeadless` com `tools/ghidra/LswDump.java`, que cria funções nos
+candidatos de `tools/ghidra/candidates.py` e exporta o pseudocódigo de todas (14 953 funções).
+O REA continua sendo a ferramenta principal; o dump serve para busca textual em massa e fica fora do
+repositório. No Windows, `XDG_CONFIG_HOME`/`XDG_CACHE_HOME` precisam apontar para pastas fora do
+`%APPDATA%` virtualizado (erro do OSGi). Detalhes em `research/07-metodo-etapa2.md`.
+

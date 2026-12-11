@@ -26,3 +26,9 @@ numerado por tema e traz a evidência que a sustenta.
 | [00-executavel.md](00-executavel.md) | Identificação do executável, PE, imports | CONFIRMADO-ESTÁTICO |
 | [00-imports.json](00-imports.json) | Lista completa de imports por DLL (gerada por `tools/peinfo.py`) | CONFIRMADO-ESTÁTICO |
 | [01-ferramentas-rea.md](01-ferramentas-rea.md) | Admissão do alvo x86 no REA/Ghidra | ver arquivo |
+| [02-jogadores.md](02-jogadores.md) | P1/P2, slots do grupo, campos de `GameObj` (posição, yaw, vida, personagem) | CONFIRMADO-ESTÁTICO + HIPÓTESES |
+| [03-entrada.md](03-entrada.md) | Dispositivos, mapa jogador↔controle, bloco de controle por jogador, input→movimento | CONFIRMADO-ESTÁTICO + HIPÓTESES |
+| [04-camera.md](04-camera.md) | Objeto e update da câmera, solver de trilho com 2 jogadores; restrição de distância em aberto | CONFIRMADO-ESTÁTICO + HIPÓTESES |
+| [05-troca-personagem.md](05-troca-personagem.md) | Troca entre P1/P2 (tag), Freeplay, entrada/saída do P2 | CONFIRMADO-ESTÁTICO + HIPÓTESES |
+| [06-fase.md](06-fase.md) | Tabelas de dados, carga e troca de fase | CONFIRMADO-ESTÁTICO |
+| [07-metodo-etapa2.md](07-metodo-etapa2.md) | Como refazer o mapeamento (REA + Ghidra headless) | — |
