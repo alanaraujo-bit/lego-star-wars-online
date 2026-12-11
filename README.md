@@ -1,0 +1,71 @@
+# LEGO Star Wars Online
+
+Mod de multiplayer online para **LEGO Star Wars: The Complete Saga (PC)**: dois jogadores, cada um no seu
+PC, jogando a campanha juntos, cada um em tela cheia com a **própria câmera** seguindo o **próprio
+personagem**. Sem streaming de tela: uma DLL nossa roda dentro de cada cópia do jogo e sincroniza o estado
+pela rede, com o PC do host autoritativo sobre o mundo.
+
+> Este repositório contém só código próprio, documentação e notas de pesquisa. **Nenhum executável, asset
+> ou arquivo do jogo** é versionado — cada jogador usa a própria cópia.
+
+## Status
+
+| Etapa | Status |
+|---|---|
+| 1. Setup | ✅ concluída — ferramentas validadas, backup verificado, build-alvo registrada. Pendência: Cheat Engine (D-009) |
+| 2. Mapeamento estático (REA + Ghidra) | ⏳ próxima |
+| 3. Validação em runtime | — |
+| 4. PoC da câmera (marco de validação) | — |
+| 5. DLL do mod | — |
+| 6. Rede | — |
+| 7. Sincronização de gameplay | — |
+| 8. Teste real e pacote | — |
+
+Detalhes e critérios de pronto em [ROADMAP.md](ROADMAP.md).
+
+## Build-alvo
+
+Versão **GOG** de The Complete Saga, `LEGOStarWarsSaga.exe`:
+
+```
+SHA-256 239F6C09B73E5764CED7469F158B621FF34C9984B5B0A850FE77248ADD259113
+```
+
+PE32 i386, MSVC 8.0, base fixa `0x400000`, sem ASLR, sem DRM ([research/00-executavel.md](research/00-executavel.md)).
+O mod só conecta jogadores com este mesmo hash. Para conferir a sua cópia:
+
+```powershell
+.\tools\verify-build.ps1 -GameDir "C:\Games\LEGO Star Wars"          # só o exe
+.\tools\verify-build.ps1 -GameDir "C:\Games\LEGO Star Wars" -Full    # todos os 349 arquivos
+```
+
+## Arquitetura pretendida
+
+- **DLL 32 bits** (C++/CMake, hooks com MinHook) carregada no processo do jogo — provável proxy `dinput8.dll` (D-005).
+- **Host autoritativo**: inimigos, objetos quebráveis, portas e puzzles são decididos pelo host; o cliente
+  renderiza e envia input/estado.
+- **UDP** com snapshots de 20–30 Hz e interpolação do personagem remoto; eventos de gameplay confirmados
+  pelo host (biblioteca de rede: D-006).
+- Endereços localizados por **assinatura AOB**, nunca por endereço fixo; **handshake por hash do exe**.
+
+## Estrutura
+
+```
+src/        código do mod (DLL, rede, hooks) — a partir da etapa 4/5
+tools/      scripts de apoio (verificação da build, análise de PE, ambiente do REA)
+docs/       decisões técnicas, build-alvo, guias
+research/   engenharia reversa: cada achado com RVA, xrefs, pseudocódigo e status (fato x hipótese)
+```
+
+## Ambiente de pesquisa
+
+| Ferramenta | Versão |
+|---|---|
+| REA (`rea-agents`) | 7.1.0, provider Ghidra |
+| Ghidra | 12.2 |
+| JDK | Temurin 25.0.5.1 |
+| x64dbg | snapshot 2026-05-27 (x32dbg) |
+| Node.js | 26.14.0 |
+
+Versões, hashes e motivos em [docs/decisoes.md](docs/decisoes.md). Para usar o REA no terminal:
+`. .\tools\rea-env.ps1`.
