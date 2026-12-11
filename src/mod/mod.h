@@ -107,5 +107,8 @@ typedef struct {
 void sync_frame(void);
 void sync_view(SyncView *v);
 
+/* ---- text.c: tradução pt-BR por sobreposição de arquivos (D-013) ---- */
+void text_init(void);
+
 /* ---- d3d9hook.c ---- */
 int d3d9hook_install(void);

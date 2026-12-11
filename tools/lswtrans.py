@@ -8,7 +8,7 @@ Fluxo (nenhum texto/arquivo do jogo entra no repositório; só o pt-BR por ID):
   (subagentes traduzem)         -> pasta de trabalho/out/batch_XX.json   {"id": "texto pt-BR"}
   lswtrans.py ingest            -> junta out/*.json em translation/ptbr/ptbr.tsv  (id <TAB> texto)
   lswtrans.py check             -> valida contra o inglês local (placeholders, tamanho, glossário, glifos)
-  lswtrans.py build             -> gera ptbr.txt (formato do ENGLISH.TXT) e o .zip/pasta de entrega local
+  lswtrans.py build / cbuild    -> gera dist/ptbr/stuff/text/english.txt e english_credits.txt (entrega local)
 
 A pasta de trabalho local (padrão C:\\Games\\_lsw_ptbr_work) NÃO faz parte do repositório.
 """
@@ -102,6 +102,63 @@ def cmd_rbatches(a):
         with open(os.path.join(rd, f"batch_{name}.json"), "w", encoding="utf-8") as f:
             json.dump({"lote": name, "contexto": ctx, "itens": items}, f, ensure_ascii=False, indent=1)
         print(f"rbatch_{name}.json {len(items)}")
+
+
+CRED_TSV = os.path.join(REPO, "translation", "ptbr", "creditos.tsv")
+CRED_RX = re.compile(r'^(heading|title)(\s*)"(.*?)"?\s*$')
+
+
+def credit_lines(work):
+    """(nº da linha, tipo, texto) das linhas heading/title do ENGLISH_CREDITS.TXT local."""
+    raw = open(os.path.join(work, "gamedat", "STUFF", "TEXT", "ENGLISH_CREDITS.TXT"), "rb").read().decode("utf-8-sig")
+    out = []
+    for n, ln in enumerate(raw.splitlines()):
+        m = CRED_RX.match(ln.strip())
+        if m and "colour" not in ln:
+            out.append((n, m.group(1), m.group(3).strip()))
+    return out, raw.splitlines()
+
+
+def cmd_cbatch(a):
+    items, _ = credit_lines(a.work)
+    os.makedirs(os.path.join(a.work, "batches"), exist_ok=True)
+    o = {"lote": "creditos", "contexto": "Créditos finais do jogo: só CARGOS e DEPARTAMENTOS (não os nomes de pessoas). "
+         "Linhas 'heading' em MAIÚSCULAS ficam em MAIÚSCULAS com acentos; as demais em caixa de título/frase como no original.",
+         "itens": [{"id": n, "tipo": k, "en": t, "max": int(len(t) * 1.6) + 6} for n, k, t in items]}
+    with open(os.path.join(a.work, "batches", "batch_creditos.json"), "w", encoding="utf-8") as f:
+        json.dump(o, f, ensure_ascii=False, indent=1)
+    print(len(items), "linhas de créditos")
+
+
+def cmd_cingest(a):
+    d = {}
+    p = os.path.join(a.work, "out", "batch_creditos.json")
+    for k, v in json.load(open(p, encoding="utf-8")).items():
+        d[int(k)] = v.strip()
+    os.makedirs(os.path.dirname(CRED_TSV), exist_ok=True)
+    with open(CRED_TSV, "w", encoding="utf-8", newline="\n") as f:
+        f.write("# nº da linha do arquivo de créditos original <TAB> texto pt-BR (cargos/departamentos)\n")
+        for k in sorted(d):
+            f.write(f"{k}\t{d[k]}\n")
+    print("créditos:", len(d))
+
+
+def cmd_cbuild(a):
+    items, lines = credit_lines(a.work)
+    pt = {}
+    for ln in open(CRED_TSV, encoding="utf-8"):
+        if ln.startswith("#") or not ln.strip():
+            continue
+        k, t = ln.rstrip("\n").split("\t", 1)
+        pt[int(k)] = t
+    for n, kind, _ in items:
+        if n in pt:
+            lines[n] = f'{kind}\t"{pt[n]}"'
+    dst = a.out or os.path.join(a.work, "dist", "ptbr", "stuff", "text", "english_credits.txt")
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with open(dst, "wb") as f:
+        f.write("\r\n".join(lines).encode("utf-8") + b"\r\n")
+    print("gravado", dst, len(pt), "linhas traduzidas")
 
 
 def read_tsv():
@@ -230,7 +287,7 @@ def cmd_build(a):
         if ln.lstrip().startswith(";"):
             continue  # comentários do original não vão para o arquivo gerado
         out.append(ln)
-    dst = a.out or os.path.join(a.work, "dist", "STUFF", "TEXT", "ptbr.txt")
+    dst = a.out or os.path.join(a.work, "dist", "ptbr", "stuff", "text", "english.txt")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     with open(dst, "wb") as f:
         f.write(b"\xef\xbb\xbf" + "\r\n".join(out).encode("utf-8") + b"\r\n")
@@ -243,6 +300,11 @@ def main():
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("batches").set_defaults(f=cmd_batches)
     sp.add_parser("rbatches").set_defaults(f=cmd_rbatches)
+    sp.add_parser("cbatch").set_defaults(f=cmd_cbatch)
+    sp.add_parser("cingest").set_defaults(f=cmd_cingest)
+    p = sp.add_parser("cbuild")
+    p.add_argument("--out")
+    p.set_defaults(f=cmd_cbuild)
     p = sp.add_parser("ingest")
     p.add_argument("--dir", default="out")
     p.set_defaults(f=cmd_ingest)

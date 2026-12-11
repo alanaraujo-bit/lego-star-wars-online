@@ -182,3 +182,34 @@ repositório. No Windows, `XDG_CONFIG_HOME`/`XDG_CACHE_HOME` precisam apontar pa
   ponteiro inválido durante carregamento de fase não derruba o jogo.
 - Isto ajusta o "nunca por endereço fixo" do README: a regra vale para código; para dados, a garantia é a
   checagem da build. Se um dia suportarmos outra build (Steam), os dados também passam a AOB.
+
+## D-013 — Tradução pt-BR: sobreposição de arquivos pela DLL, sem alterar nada do jogo · ADOTADA · 2026-12-11
+
+**Problema.** O jogo não tem pt-BR: o texto vem de `STUFF\TEXT\ENGLISH.TXT` (1458 entradas) dentro do
+`GAME.DAT`, a fonte (`STARWARS_FONT_PC.FNT`) não tem `õ Õ Â Ç Ô Ê` (e `ã` reaproveita o glifo de `Ã`), e os
+créditos são `ENGLISH_CREDITS.TXT`. Os arquivos originais não podem ser modificados (D-002) nem copiados para o repositório.
+
+**Escolha.** A DLL (`src/mod/text.c`) instala um gancho na entrada de `FUN_004FA3F0` (abertura genérica de
+arquivo; prólogo `sub esp,0x104` conferido byte a byte, só roda após `game_identify`). Se existir
+`<pasta do jogo>\ptbr\<mesmo caminho>`, o argumento "caminho" é trocado por `ptbr\<caminho>`; esse nome não
+está no `.DAT`, então o motor cai no disco (é o comportamento normal dele para nomes ausentes do pak) e lê o
+arquivo solto. Tudo que a tradução precisa fica em `ptbr\stuff\text\`:
+`english.txt` (texto), `english_credits.txt`, `starwars_font_pc.fnt` e as duas texturas `*.dds` da fonte.
+
+**Por que assim e não outras opções.**
+- *Trocar o idioma para um "ptbr" inexistente* (apontar `0x802340` para outro nome) exigiria patch de dados e
+  não cobre créditos nem fonte; a sobreposição por caminho cobre os três com um único mecanismo.
+- *Editar o `GAME.DAT`* viola D-002 e quebra a verificação por hash (D-001).
+- *Substituir o `ENGLISH.TXT` no disco* não funciona: o motor procura primeiro no `.DAT`.
+- O mecanismo é genérico: texturas com texto (telas legais, ícones) podem ser traduzidas depois só
+  colocando o arquivo em `ptbr\` com o mesmo caminho.
+
+**Geração dos arquivos** (reprodutível, nada disso entra no repositório além das ferramentas e do texto por ID):
+`tools/lswtext.py extract` → `tools/lswtrans.py build|cbuild` (texto + créditos, a partir de
+`translation/ptbr/*.tsv`) → `tools/lswfont.py build` (compõe os glifos faltantes a partir de letra base +
+til/circunflexo/cedilha, reaproveitando células cirílicas do atlas; só blocos DXT5 tocados são reescritos) →
+`tools/install-ptbr.ps1` monta uma pasta de jogo separada (hardlinks) com a DLL e `ptbr\`.
+
+**Config.** `[text] ptbr=1` liga (padrão); `trace=1` registra no log cada caminho que o jogo abre (1× cada) e
+cada redirecionamento — usado para descobrir que arquivos o motor realmente pede (fonte, texturas).
+Sem a pasta `ptbr\` a sobreposição fica inativa e o jogo roda em inglês.
