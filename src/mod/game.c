@@ -36,6 +36,13 @@ int game_identify(void)
     return g_text != NULL;
 }
 
+int safe_write(void *addr, const void *src, size_t n)
+{
+    SIZE_T done = 0;
+    if (!addr) return 0;
+    return WriteProcessMemory(GetCurrentProcess(), addr, src, n, &done) && done == n;
+}
+
 int safe_read(const void *addr, void *out, size_t n)
 {
     SIZE_T got = 0;
@@ -142,4 +149,48 @@ void game_read(GameView *v)
         safe_read((void *)entry, v->level, sizeof v->level - 1);
         v->level[sizeof v->level - 1] = 0;
     }
+}
+
+/* ---- jogadores e fase para a rede (research/02: campos de GameObj) ---- */
+#define OFF_YAW      0x58    /* u16 atual; +0x5A alvo; +0x27A cópia visual */
+#define OFF_VEL      0x68
+#define OFF_CHAR_ID  0x1064
+#define OFF_HP       0x107F
+
+static uint32_t player_obj(int slot)
+{
+    uint32_t p1 = 0, p2 = 0, n = 0;
+    if (!safe_read((void *)A_P1, &p1, 4) || !p1) return 0;
+    if (slot == 0) return p1;
+    if (!safe_read((void *)A_P2, &p2, 4) || !safe_read((void *)A_NPLAYERS, &n, 4)) return 0;
+    return (n >= 2 && p2 && p2 != p1) ? p2 : 0;
+}
+
+int game_player_state(int slot, PlayerState *ps)
+{
+    uint32_t o = player_obj(slot);
+    memset(ps, 0, sizeof *ps);
+    if (!o) return 0;
+    return safe_read((void *)(o + OFF_POS), ps->pos, 12) && safe_read((void *)(o + OFF_VEL), ps->vel, 12) &&
+           safe_read((void *)(o + OFF_YAW), &ps->yaw, 2) && safe_read((void *)(o + OFF_CHAR_ID), &ps->char_id, 2) &&
+           safe_read((void *)(o + OFF_HP), &ps->hp, 1);
+}
+
+int game_player_write(int slot, const float pos[3], const float vel[3], uint16_t yaw)
+{
+    uint32_t o = player_obj(slot);
+    if (!o) return 0;
+    return safe_write((void *)(o + OFF_POS), pos, 12) && safe_write((void *)(o + OFF_VEL), vel, 12) &&
+           safe_write((void *)(o + OFF_YAW), &yaw, 2) && safe_write((void *)(o + OFF_YAW + 2), &yaw, 2) &&
+           safe_write((void *)(o + 0x27A), &yaw, 2);
+}
+
+uint32_t game_level_hash(void)
+{
+    uint32_t world = 0, entry = 0; char lvl[96] = {0};
+    if (!safe_read((void *)A_WORLD, &world, 4) || !world || !safe_read((void *)(world + 0x128), &entry, 4) || !entry ||
+        !safe_read((void *)entry, lvl, sizeof lvl - 1)) return 0;
+    uint32_t h = 2166136261u;
+    for (const char *c = lvl; *c; c++) { h ^= (uint8_t)*c; h *= 16777619u; }
+    return h;
 }

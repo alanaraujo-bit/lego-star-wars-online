@@ -38,8 +38,8 @@ static int patch_ptr(void **slot, void *val, void **old)
 }
 
 /* ---- overlay ---- */
-#define TEX_W 512
-#define TEX_H 128
+#define TEX_W 640
+#define TEX_H 144
 static IDirect3DTexture9     *g_tex;
 static IDirect3DStateBlock9  *g_sb;
 static HDC g_dc; static HBITMAP g_bmp; static uint32_t *g_bits; static HFONT g_font;
@@ -56,6 +56,15 @@ static void overlay_text(wchar_t *out, size_t cap)
     wchar_t p1[64] = L"-", p2[64] = L"-", dist[32] = L"";
     if (v.has[0]) swprintf(p1, 64, L"(%.2f, %.2f, %.2f)", v.pos[0][0], v.pos[0][1], v.pos[0][2]);
     if (v.has[1]) swprintf(p2, 64, L"(%.2f, %.2f, %.2f)", v.pos[1][0], v.pos[1][1], v.pos[1][2]);
+    NetStatus ns; net_status(&ns);
+    SyncView sv; sync_view(&sv);
+    wchar_t remote[128] = L"";
+    if (ns.state == NET_CONNECTED) {
+        if (sv.valid)
+            swprintf(remote, 128, L"remoto (%.2f, %.2f, %.2f) %hs  buffer %d ms  rtt %d ms  rx %u tx %u",
+                     sv.s.pos[0], sv.s.pos[1], sv.s.pos[2], sv.applied, sv.buffer_ms, ns.rtt_ms, ns.rx, ns.tx);
+        else swprintf(remote, 128, L"remoto: aguardando snapshots  rtt %d ms", ns.rtt_ms);
+    }
     if (v.has[0] && v.has[1]) {
         float dx = v.pos[0][0] - v.pos[1][0], dz = v.pos[0][2] - v.pos[1][2];
         swprintf(dist, 32, L"  d = %.2f", sqrtf(dx * dx + dz * dz));
@@ -66,10 +75,11 @@ static void overlay_text(wchar_t *out, size_t cap)
              L"P1 %ls   P2 %ls%ls\n"
              L"câmera: (%.2f, %.2f, %.2f) modo %d\n"
              L"PoC: câmera %ls, limite de tela %ls\n"
-             L"rede: desligada (etapa 6)",
+             L"rede: %hs\n"
+             L"%ls",
              MOD_VERSION, g_fps, lvl, p1, p2, dist,
              v.cam_pos[0], v.cam_pos[1], v.cam_pos[2], v.cam_mode, cam,
-             patch_screen_limit_state() ? L"desligado" : L"original");
+             patch_screen_limit_state() ? L"desligado" : L"original", ns.text, remote);
 }
 
 static int gdi_init(void)
@@ -182,6 +192,7 @@ static HRESULT STDMETHODCALLTYPE h_Present(IDirect3DDevice9 *dev, const RECT *a,
                                            const RGNDATA *r)
 {
     game_tick();
+    sync_frame();
     g_frames++;
     DWORD now = GetTickCount();
     if (now - g_fps_t0 >= 1000) { g_fps = g_frames; g_frames = 0; g_fps_t0 = now; }

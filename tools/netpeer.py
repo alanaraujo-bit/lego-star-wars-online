@@ -1,0 +1,178 @@
+"""Par de teste do protocolo de rede do LSW Online (docs/rede.md), sem o jogo.
+
+Fala o mesmo protocolo da DLL (src/mod/net.c) e faz o papel do outro jogador: entra numa sala do jogo
+(client) ou abre uma (host). O "jogador" daqui anda em círculo em volta do P1 que o jogo manda, na mesma
+fase, então no jogo o P2 local (boneco do remoto) orbita o P1 — dá para ver a interpolação.
+
+    python tools/netpeer.py client 127.0.0.1:7777 [opções]
+    python tools/netpeer.py client 1A2B3-C4D5E [opções]          (código de sala)
+    python tools/netpeer.py host [--port 7777] [--bind 127.0.0.1] [opções]
+    python tools/netpeer.py sala 192.168.0.5:7777 | sala 1A2B3-C4D5E
+
+Opções: --name NOME  --raio 3.0  --hz 30  --perda 0.1 (fração de snapshots descartados)
+        --jitter 40 (atraso aleatório extra em ms)  --segundos N  --hash-errado
+        --exe CAMINHO (exe cujo SHA-256 vai no HELLO; padrão: cópia de trabalho)
+"""
+import argparse, hashlib, heapq, math, os, random, socket, struct, sys, time
+
+MAGIC, PROTO = 0x4F57534C, 1
+HELLO, WELCOME, REJECT, SNAP, PING, PONG = range(1, 7)
+HDR = struct.Struct('<IBBHI')                      # magic, proto, type, rsv, session
+SNAPF = struct.Struct('<IIIHHhbB3f3f')             # NetSnap, 44 bytes
+REASONS = {1: 'exe diferente (hash)', 2: 'versão do protocolo', 3: 'sala cheia'}
+B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+EXE = r'C:\Games\LEGO Star Wars - work\LEGOStarWarsSaga.exe'
+assert SNAPF.size == 44
+
+def room_encode(ip, port):
+    v = (struct.unpack('>I', socket.inet_aton(ip))[0] << 16) | port
+    t = ''.join(B32[(v >> (5 * (9 - i))) & 31] for i in range(10))
+    return t[:5] + '-' + t[5:]
+
+def room_decode(code):
+    v, n = 0, 0
+    for ch in code.upper():
+        if ch in '- ': continue
+        ch = {'O': '0', 'I': '1', 'L': '1'}.get(ch, ch)
+        if ch not in B32: return None
+        v, n = v * 32 + B32.index(ch), n + 1
+    if n != 10 or v >> 48: return None
+    return socket.inet_ntoa(struct.pack('>I', v >> 16)), v & 0xFFFF
+
+def target(s, port):
+    if '.' not in s:
+        r = room_decode(s)
+        if r: return r
+    host, _, p = s.partition(':')
+    return socket.gethostbyname(host), int(p or port)
+
+class Peer:
+    def __init__(a, args):
+        a.args, a.host = args, args.modo == 'host'
+        a.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        if hasattr(socket, 'SIO_UDP_CONNRESET'): a.sock.ioctl(socket.SIO_UDP_CONNRESET, False)
+        a.sock.bind((args.bind, args.port if a.host else 0)); a.sock.setblocking(False)
+        sha = hashlib.sha256(open(args.exe, 'rb').read()).digest()
+        a.sha = bytes(32) if args.hash_errado else sha
+        a.peer = None if a.host else target(args.alvo, args.port)
+        a.session = 0 if a.host else random.getrandbits(32)
+        a.connected, a.last_rx, a.last_hello, a.last_ping, a.seq = False, 0, 0, 0, 0
+        a.remote = None; a.rtt = 0; a.rx = a.tx = a.dropped = 0; a.angle = 0.0
+        a.t0 = time.monotonic(); a.outq = []
+        a.peer_name = ''
+
+    def now(a): return int((time.monotonic() - a.t0) * 1000)
+
+    def send(a, data, addr, snap=False):
+        if snap and random.random() < a.args.perda: a.dropped += 1; return
+        delay = random.uniform(0, a.args.jitter) / 1000 if a.args.jitter else 0
+        heapq.heappush(a.outq, (time.monotonic() + delay, id(data), data, addr))
+
+    def flush(a):
+        while a.outq and a.outq[0][0] <= time.monotonic():
+            _, _, d, addr = heapq.heappop(a.outq); a.sock.sendto(d, addr); a.tx += 1
+
+    def hdr(a, t, session=None): return HDR.pack(MAGIC, PROTO, t, 0, a.session if session is None else session)
+
+    def on(a, d, frm):
+        if len(d) < HDR.size: return
+        magic, proto, t, _, sess = HDR.unpack_from(d)
+        if magic != MAGIC or proto != PROTO: return
+        a.rx += 1; same = frm == a.peer; now = a.now()
+        if t == HELLO and a.host:
+            sha, name = d[12:44], d[56:72].split(b'\0')[0].decode(errors='replace')
+            if sha != a.sha:
+                a.send(a.hdr(REJECT, sess) + b'\x01', frm); print('HELLO recusado: hash diferente'); return
+            if not same or sess != a.session or not a.connected:
+                print(f'cliente {name} {frm} entrou, sessão {sess:08x}')
+                a.peer, a.session, a.peer_name, a.remote = frm, sess, name, None
+            a.connected, a.last_rx = True, now
+            a.send(a.hdr(WELCOME) + a.args.name.encode()[:15].ljust(16, b'\0'), frm)
+        elif not same or sess != a.session: return
+        elif t == WELCOME and not a.host:
+            a.last_rx = now
+            if not a.connected:
+                a.connected = True; a.peer_name = d[12:28].split(b'\0')[0].decode(errors='replace')
+                print(f'conectado ao host {a.peer_name} {a.peer}')
+        elif t == REJECT and not a.host:
+            print('recusado pelo host:', REASONS.get(d[12], d[12])); a.rejected = d[12]
+        elif t == SNAP:
+            a.last_rx = now; a.remote = SNAPF.unpack_from(d, 12)
+        elif t == PING:
+            a.last_rx = now; a.send(a.hdr(PONG) + d[12:16], frm)
+        elif t == PONG:
+            a.last_rx = now; a.rtt = now - struct.unpack_from('<I', d, 12)[0]
+
+    def my_snap(a, dt):
+        a.seq += 1
+        r = a.remote
+        if not r or not (r[3] & 1):
+            return SNAPF.pack(a.seq, a.now(), r[2] if r else 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+        w = 1.0                                     # rad/s
+        a.angle += w * dt
+        cx, cy, cz = r[8], r[9], r[10]
+        R = a.args.raio
+        x, z = cx + R * math.cos(a.angle), cz + R * math.sin(a.angle)
+        vx, vz = -R * w * math.sin(a.angle), R * w * math.cos(a.angle)
+        yaw = int((math.atan2(vx, vz) / (2 * math.pi)) * 65536) & 0xFFFF
+        return SNAPF.pack(a.seq, a.now(), r[2], 1, yaw, r[5], r[6], 0, x, cy, z, vx, 0.0, vz)
+
+    def run(a):
+        a.rejected = 0
+        if a.host:
+            print(f'host em {a.args.bind}:{a.args.port}, sala {room_encode(a.args.bind if a.args.bind != "0.0.0.0" else "127.0.0.1", a.args.port)}')
+        interval, next_snap, last_print, last_t = 1 / a.args.hz, time.monotonic(), 0, time.monotonic()
+        end = time.monotonic() + a.args.segundos if a.args.segundos else None
+        while not end or time.monotonic() < end:
+            while True:
+                try: d, frm = a.sock.recvfrom(512)
+                except (BlockingIOError, ConnectionResetError): break
+                a.on(d, frm)
+            now = a.now(); mono = time.monotonic()
+            if a.connected and now - a.last_rx > 3000:
+                print('sem resposta, conexão caiu'); a.connected = False
+                if not a.host: a.session = random.getrandbits(32)
+            if not a.host and not a.connected and a.rejected not in (1, 2) and now - a.last_hello >= 500:
+                pkt = a.hdr(HELLO) + a.sha + b'netpeer'.ljust(12, b'\0') + a.args.name.encode()[:15].ljust(16, b'\0')
+                a.sock.sendto(pkt, a.peer); a.tx += 1; a.last_hello = now
+            if a.connected and mono >= next_snap:
+                a.send(a.hdr(SNAP) + a.my_snap(mono - last_t), a.peer, snap=True); last_t = mono
+                next_snap += interval
+                if next_snap < mono: next_snap = mono + interval
+            if a.connected and now - a.last_ping >= 1000:
+                a.send(a.hdr(PING) + struct.pack('<I', now), a.peer); a.last_ping = now
+            a.flush()
+            if mono - last_print >= 1:
+                last_print = mono
+                r = a.remote
+                pos = f'({r[8]:.2f}, {r[9]:.2f}, {r[10]:.2f}) fase {r[2]:08x} jogador {r[3] & 1}' if r else '-'
+                print(f'{"conectado" if a.connected else "desconectado"}  rtt {a.rtt} ms  rx {a.rx} tx {a.tx} '
+                      f'descartados {a.dropped}  remoto {pos}', flush=True)
+            time.sleep(0.002)
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('modo', choices=['client', 'host', 'sala'])
+    ap.add_argument('alvo', nargs='?', default='')
+    ap.add_argument('--port', type=int, default=7777)
+    ap.add_argument('--bind', default='127.0.0.1')
+    ap.add_argument('--name', default='netpeer')
+    ap.add_argument('--raio', type=float, default=3.0)
+    ap.add_argument('--hz', type=float, default=30)
+    ap.add_argument('--perda', type=float, default=0.0)
+    ap.add_argument('--jitter', type=float, default=0.0)
+    ap.add_argument('--segundos', type=float, default=0)
+    ap.add_argument('--hash-errado', action='store_true')
+    ap.add_argument('--exe', default=EXE)
+    args = ap.parse_args()
+    if args.modo == 'sala':
+        r = room_decode(args.alvo) if '.' not in args.alvo else None
+        if r: print(f'{args.alvo} = {r[0]}:{r[1]}')
+        else:
+            ip, port = target(args.alvo, args.port); print(f'{ip}:{port} = {room_encode(ip, port)}')
+        return
+    if args.modo == 'client' and not args.alvo: ap.error('client precisa de IP[:porta] ou código de sala')
+    Peer(args).run()
+
+if __name__ == '__main__':
+    main()

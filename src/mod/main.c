@@ -55,10 +55,15 @@ static void mod_init(void)
         "keep_running_unfocused=%d", MOD_NAME, MOD_VERSION, g_cfg.overlay, g_cfg.follow_slot,
         g_cfg.screen_limit_off, g_cfg.keep_running_unfocused);
     if (!game_identify()) return;                   /* build desconhecida: só o proxy funciona */
+    if (g_cfg.net_mode) {          /* online: cada um vê o próprio P1, sem a parede invisível (research/09) */
+        if (g_cfg.follow_slot < 0) g_cfg.follow_slot = 0;
+        g_cfg.screen_limit_off = 1;
+    }
     if (patches_init()) {
         if (g_cfg.follow_slot >= 0) patch_camera(g_cfg.follow_slot);
         if (g_cfg.screen_limit_off) patch_screen_limit(1);
     } else LOG("assinaturas dos patches nao conferem; patches desativados");
+    net_start();
     d3d9hook_install();   /* Present também atende F9/F10 e o keep_running_unfocused */
 }
 

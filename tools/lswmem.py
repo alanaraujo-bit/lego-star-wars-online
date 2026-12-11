@@ -39,6 +39,8 @@ k32.VirtualQueryEx.restype = ctypes.c_size_t
 k32.CloseHandle.argtypes = [wt.HANDLE]
 
 def find_pid(name=EXE):
+    """PID do jogo. Com duas instâncias abertas, LSW_PID=<pid> escolhe qual (teste de rede com duas instâncias)."""
+    if os.environ.get('LSW_PID'): return int(os.environ['LSW_PID'])
     snap = k32.CreateToolhelp32Snapshot(2, 0)
     e = PE32(); e.dwSize = ctypes.sizeof(PE32)
     ok = k32.Process32FirstW(snap, ctypes.byref(e)); pid = None

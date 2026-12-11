@@ -77,21 +77,21 @@ primeira chamada e fora do `DllMain`). No `DLL_PROCESS_ATTACH` o mod inicializa 
   do exe e só sobrescreve/apaga uma `dinput8.dll` que tenha a marca `LSW-ONLINE-MOD`.
 - Plano B (não usado): launcher com `CreateProcess` suspenso + `LoadLibrary`.
 
-## D-006 — Biblioteca de rede · PROPOSTA (decidir na etapa 6)
+## D-006 — Biblioteca de rede: UDP próprio sobre Winsock · ADOTADA · 2026-12-11
 
-Inclinação: **ENet**.
+A proposta era ENet. Na etapa 6 adotamos um **protocolo UDP próprio sobre Winsock**: `src/mod/net.c`, cerca de
+400 linhas de C. O protocolo está descrito em `docs/rede.md`.
 
-- O processo é **x86 sem LargeAddressAware** (limite de 2 GB): ENet é C puro, ~poucos milhares de linhas,
-  compila para 32 bits com CMake sem dependências.
-- Oferece exatamente o que o projeto precisa: canais confiáveis (eventos confirmados pelo host) e não
-  confiáveis/sequenciados (snapshots de posição a 20–30 Hz) sobre UDP, além de detecção de desconexão
-  para reconexão.
-- GameNetworkingSockets traz criptografia, P2P/ICE e roteamento, mas puxa protobuf e OpenSSL/libsodium,
-  tem build 32 bits pouco exercitado e é bem mais pesado na memória. O NAT traversal dele seria a principal
-  vantagem; com ENet usaremos encaminhamento de porta/VPN de LAN (ex.: Tailscale/ZeroTier) ou um relay
-  simples para o "código de sala".
-
-Decisão final na etapa 6, depois de medir o tamanho da DLL e definir o modelo de sala.
+- O que a etapa 6 precisa é pouco: handshake com o hash do exe, snapshots não confiáveis a 30 Hz, PING
+  e detecção de queda. Tudo isso cabe em 6 tipos de pacote, sem dependência externa e sem baixar código de
+  terceiros.
+- Winsock (`ws2_32`) e CNG (`bcrypt`, para o SHA-256 do exe) já vêm no Windows. A DLL foi de 92 KB para 106 KB.
+- O mesmo protocolo foi reimplementado em Python (`tools/netpeer.py`), o que permite testar perda, jitter
+  e reconexão sem um segundo PC.
+- NAT: sem servidor intermediário. O jogador usa a mesma rede, uma VPN de LAN (Tailscale, ZeroTier,
+  Hamachi) ou encaminhamento de porta. O "código de sala" é só o IP:porta codificado (`docs/rede.md`).
+- Reavaliar na etapa 7: os eventos de gameplay precisam de entrega confiável e ordenada. Se a camada de
+  confirmação e reenvio própria ficar complexa, trocar por ENet (C, compila com o mesmo `zig cc`).
 
 ## D-007 — Toolchain 32 bits: `zig cc` (clang + mingw-w64) · ADOTADA (revisada) · 2026-12-11
 
