@@ -131,3 +131,11 @@ desvios por flags), por isso o mod tenta de novo com `flags = 0` quando a vida n
 `[0x802AF8]`, dono do menu); `FUN_0055c560(som)` fecha; `FUN_0055c350` é uma variante sem slot (outra
 mensagem); `[0x93B34C]` é uma segunda trava lida junto em vários pontos. Chamadas da thread do jogo
 (`Present`), abrir e fechar funcionam como pelo Esc/Continuar.
+
+## Veículos — CONFIRMADO-RUNTIME
+
+Nas fases de veículo cada jogador tem o próprio (pod `c257`/`c258`, caças `c221`/`c291`, speeders `c3`/`c4`;
+no Hoth os dois snowspeeders são `c32`). O input do veículo passa pelo mesmo `FUN_00416190`: com o boneco
+injetando o analógico, o veículo do P2 vira e anda (`ctrl+0x2C/+0x30` seguem o injetado).
+`FUN_00415c60` é a física de voo, não o input. A troca para ceder o personagem também funciona nos
+veículos.

@@ -196,6 +196,7 @@ ninguém. O cliente precisa estar dentro do jogo (Novo jogo/Carregar) para segui
 | Tecla de troca do remoto (`--botao 10`, 8 vezes) | nenhuma troca local |
 | Remoto perde 1 coração a cada 2–3 s (`--vida 4 --golpe-a-cada`), como cliente e como host | P2 local acompanha 4→3→2→1→0 com o efeito de golpe, desmonta, renasce com 4; um golpe que chegou durante a invencibilidade do renascimento foi recusado pelo jogo e a vida do snapshot o corrigiu em 0,7 s |
 | Golpes em inimigos (jogo cliente em `Negotiations_a`) | P1 derruba 3 dróides (flags `0x90C`/`0x88C`): 3 `EV_DMG` mandados; `EV_DMG` do par num dróide em (5,4; 0; 0,4): dróide local a 0,1 u morre |
+| Veículos (par circulando com analógico cheio; `pursuit_a`, `Dogfight_A`, `PodRace_A`, `HothBattle_A`) | o veículo do P2 obedece ao input remoto (speeder, caça, pod, snowspeeder): o analógico chega ao bloco do P2 e ele vira e anda; erro de posição ~2 u em speeder; no Hoth os dois snowspeeders têm o mesmo `char_id` e não há troca |
 | Pausa (par pausando 6 s a cada 96 s; Esc + Continuar no jogo) | o menu de pausa abre e fecha junto com o do par, com o aviso; Esc no jogo → o par vê a pausa, Continuar → o par vê a volta |
 | Troca entre jogadores (jogo cliente em `Negotiations_a`, par pedindo a cada 2 s, K do P1 a 0,55 u do boneco) | 2 de 2: P1 Obi-Wan → Qui-Gon e de volta, P2 o contrário, o par assume o personagem certo; no hub o K não troca entre humanos (modo 3) |
 | Inimigos atirando no boneco | 29 golpes ignorados numa rodada; o P1 local apanha normalmente e o par recebe os `EV_HP` |
@@ -209,8 +210,6 @@ liga). Precisa de dois PCs: etapa 8, ou antes, se houver um segundo PC.
 
 - Free Play: o grupo de cada PC depende da escolha de cada jogador; personagem fora do grupo local não é
   espelhado.
-- Veículos usam outro caminho de input (`FUN_00415c60`) e ainda não recebem o input remoto; ali só a
-  correção de posição age.
 - O mundo não é sincronizado além do dano em inimigos: cada PC simula os próprios inimigos (posições e
   quais estão vivos podem divergir), objetos, portas, peças e coletáveis. Como o boneco recebe o input
   do outro, ele quebra objetos, usa a Força e pega peças no PC de quem o vê, como o jogador faz no dele.

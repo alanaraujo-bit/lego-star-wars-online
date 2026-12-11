@@ -78,6 +78,7 @@ class Peer:
         a.npc_hit = [float(v) for v in args.golpe_inimigo.split(',')] if args.golpe_inimigo else None
         a.npc_t0 = None
         a.t0, a.was_paused, a.saw_pause = time.monotonic(), False, False
+        a.auto_lvl, a.auto_char = None, -1
 
     def now(a): return int((time.monotonic() - a.t0) * 1000)
 
@@ -109,7 +110,9 @@ class Peer:
                 a.evq.append((a.ev_id, EV_DMG, struct.pack('<hBBI3fI', int(c), 1, 0, 0x90C, x, y, z, 0)))
                 a.ev_id = (a.ev_id + 1) & 0xFFFF; a.ev_tx += 1
                 print(f'golpe no inimigo {int(c)} em ({x}, {y}, {z})', flush=True)
-        ch = a.chars[a.char_i] if a.chars else r[5]
+        if not a.chars and a.auto_lvl != r[2]:     # sem --personagem: o do P1 do jogo ao entrar na fase, fixo
+            a.auto_lvl, a.auto_char = r[2], r[5]
+        ch = a.chars[a.char_i] if a.chars else a.auto_char
         if a.hp is None: return ch, r[6]
         if a.dead_t is not None and mono - a.dead_t >= 1.5:
             a.dead_t = None; a.hp = a.args.vida; a.last_hit = mono; print('renasce', flush=True)
