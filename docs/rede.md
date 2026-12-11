@@ -79,6 +79,7 @@ tudo recomeça (ids em 1) a cada sessão. Tipos:
 |---|---|---|
 | 1 EV_TEXT | texto | aviso no overlay por 6 s; cada lado avisa quando a própria fase muda ("fulano entrou em Negotiations_a") |
 | 2 EV_HP | `antes u8, depois u8` | o P1 de quem manda perdeu vida (golpe; `depois = 0` é morte) |
+| 3 EV_SWAP | — | o P1 de quem manda pediu troca com o outro jogador (K perto do boneco) |
 
 ### Estados
 
@@ -134,6 +135,12 @@ posição (+0x5C), velocidade (+0x68) e direção (+0x58, +0x5A, +0x27A) direto,
   jogador local não o machucam; o overlay conta os golpes ignorados). Cada golpe do remoto chega como
   `EV_HP` e é repetido no boneco pela função de dano do jogo, que mostra o golpe, a piscada e, em 0, a
   morte e o renascimento. Ganhos de vida vêm do `hp` do SNAP.
+- **Troca entre os dois jogadores**: como no co-op local, os dois apertam K um perto do outro. No PC de
+  cada um o jogo monta o pedido e espera o P2 apertar; o mod manda o pedido como `EV_SWAP` e, com os
+  dois pedidos em até 2,5 s, cada PC troca P1 e P2: cada jogador vai para o corpo (e o lugar) do outro e
+  leva a própria vida. Por 1,5 s depois disso o espelho de personagem espera o snapshot do outro chegar,
+  para não desfazer a troca. Se só um lado trocar (pedido vencido no outro), a regra de ceder acerta os
+  dois em seguida.
 - Personagem que não está no grupo local (ex.: Free Play com escolhas diferentes): o overlay mostra
   `personagem do remoto fora do grupo` e o P2 fica como está.
 
@@ -173,6 +180,7 @@ ninguém. O cliente precisa estar dentro do jogo (Novo jogo/Carregar) para segui
 | Remoto troca entre 3 personagens a cada 4–5 s (`--personagem 104,71,1`) | P2 troca junto a cada vez, com som e HUD; o P1 local não muda |
 | Tecla de troca do remoto (`--botao 10`, 8 vezes) | nenhuma troca local |
 | Remoto perde 1 coração a cada 2–3 s (`--vida 4 --golpe-a-cada`), como cliente e como host | P2 local acompanha 4→3→2→1→0 com o efeito de golpe, desmonta, renasce com 4; um golpe que chegou durante a invencibilidade do renascimento foi recusado pelo jogo e a vida do snapshot o corrigiu em 0,7 s |
+| Troca entre jogadores (jogo cliente em `Negotiations_a`, par pedindo a cada 2 s, K do P1 a 0,55 u do boneco) | 2 de 2: P1 Obi-Wan → Qui-Gon e de volta, P2 o contrário, o par assume o personagem certo; no hub o K não troca entre humanos (modo 3) |
 | Inimigos atirando no boneco | 29 golpes ignorados numa rodada; o P1 local apanha normalmente e o par recebe os `EV_HP` |
 
 O protocolo foi testado nos dois papéis contra o `netpeer.py`. O teste jogo × jogo ainda não foi feito: o
@@ -182,8 +190,6 @@ liga). Precisa de dois PCs: etapa 8, ou antes, se houver um segundo PC.
 
 ## Limitações conhecidas (resto da etapa 7)
 
-- Trocar com o outro jogador humano (os dois apertando K um para o outro) ainda não passa pela rede: no
-  PC de cada um o pedido fica esperando o boneco, que nunca aperta.
 - Free Play: o grupo de cada PC depende da escolha de cada jogador; personagem fora do grupo local não é
   espelhado.
 - Veículos usam outro caminho de input (`FUN_00415c60`) e ainda não recebem o input remoto; ali só a

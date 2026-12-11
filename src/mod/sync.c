@@ -53,6 +53,7 @@ static void level_events(uint32_t now, int level)
     while (net_event_poll(&type, buf, &len)) {
         if (type == EV_TEXT) { buf[len] = 0; notice(now, "%s%s", buf, ""); }
         else if (type == EV_HP && len >= 2) actor_remote_hit((uint8_t)buf[0], (uint8_t)buf[1], now);
+        else if (type == EV_SWAP) actor_remote_swap(now);
     }
 }
 

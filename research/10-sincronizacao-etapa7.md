@@ -93,6 +93,13 @@ e `[0x87A7F4] = 1`, e o jogo troca no quadro seguinte, com som e HUD. Funciona t
 um membro da IA. Testado: P2 trocando entre Qui-Gon (104), Obi-Wan (1) e TC-14 (71) a cada 4–5 s.
 Vale para os dois lados (`A` = P1, `B` = P2), o que o mod usa quando o cliente cede o personagem.
 
+Modo de troca `[0x7FA564]` (`FUN_00486f60`… setter `FUN_00486f50`): no hub vale **3** (K troca com o
+personagem mais próximo do bar, `FUN_00487020` sobre todos os personagens; sem troca entre humanos); em
+`Negotiations_a` vale **1**: K escolhe o membro do grupo mais próximo **na frente** do P1, a distância² <
+`[0x759950]` = 0,49 (0,7 u; 1,44 em veículo). Fora do alcance o K não faz nada. Os outros modos usam o
+ciclo de `FUN_00486f60`. Com o boneco a 0,55 u e o P1 virado para ele, o K monta o pedido
+(`A = P2, B = P1`, prazo 0,49 s visto) e o mod completa a troca quando o outro PC também pediu.
+
 `char_id` em `Negotiations_a`: Qui-Gon 104, Obi-Wan 1, TC-14 71; um droide inimigo da sala seguinte, 67.
 
 ## Parte 2 — dano e morte — CONFIRMADO-RUNTIME

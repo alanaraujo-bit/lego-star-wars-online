@@ -32,6 +32,8 @@
 #define OFF_HP      0x107F
 #define OFF_INVULN  0x1010      /* float > 0: FUN_00438230 ignora o golpe */
 #define TRY_MS      600
+#define SWAP_WIN_MS 2500        /* os dois pedidos de troca entre jogadores têm de cair nessa janela */
+#define SWAP_HOLD_MS 1500       /* depois da troca, o espelho espera o snapshot do outro chegar */
 #define HP_QUIET_MS 700
 
 #define U32(a) (*(volatile uint32_t *)(a))
@@ -45,6 +47,8 @@ static uint32_t s_blocked;
 static uint32_t s_try_ms, s_hp_ev_ms;
 static int      s_last_hp = -1;
 static struct { uint32_t p1, p2; int hp1, hp2; float pos[3]; uint32_t ms; } s_yield;
+static uint32_t s_own_req_ms, s_rem_req_ms, s_hswap_ms;   /* troca entre os dois jogadores */
+static int      s_own_req;
 
 static void __cdecl hk_damage(uint32_t atk, uint32_t victim, int dmg, uint32_t flags, int p5)
 {
@@ -106,6 +110,21 @@ const char *actor_frame(int stable, int guard, int remote_char, int client, uint
     }
     else if (s_yield.p1 && now - s_yield.ms > 3000) s_yield.p1 = 0;
     if (!guard || remote_char < 0) return "";
+    /* troca entre os dois jogadores: o P1 local apertou K para o P2 (o jogo monta o pedido A = P2, B = P1
+     * e espera o P2 apertar, o que o boneco nunca faz). O pedido vai para o outro PC como EV_SWAP; com os
+     * dois pedidos na janela, cada PC troca P1 e P2 (cada jogador leva a própria vida e vai para o corpo
+     * do outro, como no jogo local). */
+    int own = U32(A_TAG_A) == p2 && U32(A_TAG_B) == p1 && !U32(A_TAG_OK) && *(volatile float *)A_TAG_T > 0.0f;
+    if (own && !s_own_req) { s_own_req_ms = now ? now : 1; net_event_send(EV_SWAP, "", 0); LOG("actor: P1 pede troca com o outro jogador"); }
+    s_own_req = own;
+    if (s_own_req_ms && s_rem_req_ms && now - s_own_req_ms < SWAP_WIN_MS && now - s_rem_req_ms < SWAP_WIN_MS
+        && tag_ok(p1) && tag_ok(p2)) {
+        s_own_req_ms = s_rem_req_ms = 0; s_hswap_ms = now ? now : 1; s_try_ms = now;
+        request_swap(p2, p1);
+        LOG("actor: os dois pediram: troca entre os jogadores");
+        return "trocando com o outro jogador";
+    }
+    if (s_hswap_ms && now - s_hswap_ms < SWAP_HOLD_MS) return "trocando com o outro jogador";
     if (S16(p2 + OFF_CHAR) == remote_char) return "personagem ok";
     if (U32(A_TAG_OK) || now - s_try_ms < TRY_MS) return "trocando personagem";
     uint32_t tgt = 0;
@@ -131,6 +150,8 @@ const char *actor_frame(int stable, int guard, int remote_char, int client, uint
     LOG("actor: P2 troca de %d para %d", S16(p2 + OFF_CHAR), remote_char);
     return "trocando personagem";
 }
+
+void actor_remote_swap(uint32_t now) { s_rem_req_ms = now ? now : 1; LOG("actor: o outro jogador pede troca"); }
 
 /* P1 local: perda de vida vira EV_HP (antes, depois) */
 void actor_local_hp(int has, int hp)

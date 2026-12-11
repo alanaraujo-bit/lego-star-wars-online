@@ -15,6 +15,7 @@ Opções: --name NOME  --raio 3.0  --hz 30  --perda 0.1 (fração de snapshots d
         --evento 2 (manda um aviso EV_TEXT pelo canal confiável a cada N s; --perda também o afeta)
         --personagem 12,15 --troca-a-cada 5 (char_id anunciado; com lista, troca a cada N s)
         --vida 4 --golpe-a-cada 3 (perde 1 coração a cada N s com EV_HP; em 0, renasce 1,5 s depois)
+        --pede-troca-a-cada 3 (pede troca com o outro jogador, EV_SWAP; com os dois pedidos em 2,5 s, assume o personagem dele)
         --jitter 40 (atraso aleatório extra em ms)  --segundos N  --hash-errado
         --exe CAMINHO (exe cujo SHA-256 vai no HELLO; padrão: cópia de trabalho)
 """
@@ -22,7 +23,7 @@ import argparse, hashlib, heapq, math, os, random, socket, struct, sys, time
 
 MAGIC, PROTO = 0x4F57534C, 2
 HELLO, WELCOME, REJECT, SNAP, PING, PONG, EVT, ACK = range(1, 9)
-EV_HP = 2
+EV_HP, EV_SWAP = 2, 3
 EV_TEXT = 1
 HDR = struct.Struct('<IBBHI')                      # magic, proto, type, rsv, session
 SNAPF = struct.Struct('<IIIHHhbB3f3fIIHBBhH')      # NetSnap, 60 bytes (proto 2: + input e fase)
@@ -71,6 +72,7 @@ class Peer:
         a.rx_expect, a.ev_id, a.evq, a.ev_sent, a.last_ev, a.ev_tx, a.ev_rx = 1, 1, [], 0, 0, 0, 0
         a.chars = [int(c) for c in args.personagem.split(',')] if args.personagem else []
         a.char_i, a.last_swap, a.hp, a.last_hit, a.dead_t = 0, time.monotonic(), args.vida, time.monotonic(), None
+        a.my_req, a.their_req, a.last_req = 0.0, 0.0, time.monotonic()
 
     def now(a): return int((time.monotonic() - a.t0) * 1000)
 
@@ -87,6 +89,14 @@ class Peer:
                 a.char_i = (a.char_i + 1) % len(a.chars)
                 if a.chars[a.char_i] != r[5]: break
             print(f'troca para o personagem {a.chars[a.char_i]}', flush=True)
+        if a.args.pede_troca_a_cada and mono - a.last_req >= a.args.pede_troca_a_cada:
+            a.last_req = a.my_req = mono
+            a.evq.append((a.ev_id, EV_SWAP, b'')); a.ev_id = (a.ev_id + 1) & 0xFFFF; a.ev_tx += 1
+            print('pede troca com o outro jogador', flush=True)
+        if a.my_req and a.their_req and abs(a.my_req - a.their_req) < 2.5:
+            a.my_req = a.their_req = 0.0
+            a.chars, a.char_i = [a.their_char], 0
+            print(f'troca entre jogadores: agora sou o personagem {a.their_char}', flush=True)
         ch = a.chars[a.char_i] if a.chars else r[5]
         if a.hp is None: return ch, r[6]
         if a.dead_t is not None and mono - a.dead_t >= 1.5:
@@ -153,6 +163,8 @@ class Peer:
                 if eid == a.rx_expect:
                     a.rx_expect = (a.rx_expect + 1) & 0xFFFF; a.ev_rx += 1
                     print(f'evento {eid} tipo {et}: {data.decode(errors="replace") if et == EV_TEXT else data.hex()}', flush=True)
+                    if et == EV_SWAP:                      # personagem do outro antes de ele trocar
+                        a.their_req, a.their_char = time.monotonic(), (a.remote[5] if a.remote else -1)
             a.send(a.hdr(ACK) + struct.pack('<H', a.rx_expect), frm)
         elif t == ACK:
             a.last_rx = now; nxt = struct.unpack_from('<H', d, 12)[0]
@@ -248,6 +260,7 @@ def main():
     ap.add_argument('--troca-a-cada', type=float, default=0)
     ap.add_argument('--vida', type=int, default=None)
     ap.add_argument('--golpe-a-cada', type=float, default=0)
+    ap.add_argument('--pede-troca-a-cada', type=float, default=0)
     args = ap.parse_args()
     if args.modo == 'sala':
         r = room_decode(args.alvo) if '.' not in args.alvo else None
