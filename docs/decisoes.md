@@ -36,7 +36,7 @@ Todas de fonte oficial, com hash conferido quando o fornecedor publica um.
 | JDK | Temurin 25.0.5.1+2 (x64, full JDK) | Adoptium (github.com/adoptium) | `C:\tools\jdk-25.0.5.1+2` | SHA-256 = API Adoptium (abaixo) |
 | x64dbg | snapshot 2026-05-27 | github.com/x64dbg/x64dbg | `C:\tools\x64dbg\release` (`x32\x32dbg.exe`) | SHA-256 = digest do release (abaixo) |
 | Python | 3.13 (já instalado) | python.org | — | usado só em `tools/` |
-| Cheat Engine | a instalar (manual) | cheatengine.org | — | instalação manual pelo usuário, ver D-009 |
+| Cheat Engine | — (não usado) | — | — | substituído por x32dbg + scanner próprio, ver D-009 |
 
 SHA-256 dos arquivos baixados (conferidos com o publicado pelo fornecedor):
 
@@ -100,21 +100,24 @@ O REA 7.1.0 admite o PE x86 do jogo com Ghidra no Windows (`research/01-ferramen
 (Ghidra headless direto ou REA no WSL2) não é necessário. Limitação aceita: o Ghidra via REA no Windows é
 somente leitura; anotações vão para `research/`.
 
-## D-009 — Cheat Engine instalado manualmente pelo usuário · ADOTADA · 2026-12-11
+## D-009 — Sem Cheat Engine: x32dbg + scanner de memória próprio · ADOTADA · 2026-12-11
 
 O instalador Windows oficial do Cheat Engine 7.7 (cheatengine.org) é um stub que, segundo o próprio site,
 inclui "recomendações de software extra" de terceiros; o instalador limpo é distribuído só via Patreon. O
 repositório no GitHub não publica binários. Por isso não foi instalado de forma automática.
 
-Opções consideradas:
-1. O usuário instala manualmente pelo site oficial, recusando as ofertas (ou pelo link do Patreon). **← escolhida**
-2. Seguir sem Cheat Engine (x32dbg + scanner próprio com `ReadProcessMemory`).
+**Decisão final (usuário, 2026-12-11): seguir sem Cheat Engine.** A validação em runtime (etapa 3) usa:
 
-Decisão do usuário em 2026-12-11: **instalação manual**. Passos e verificação em
-[docs/setup-cheat-engine.md](setup-cheat-engine.md). Não bloqueia a etapa 2 (estática); é necessário a
-partir da etapa 3. Ao instalar, registrar aqui a versão e o caminho.
+- **x32dbg** (`C:\tools\x64dbg\release\x32\x32dbg.exe`) para breakpoints de hardware/memória, rastrear quem
+  escreve em posição/vida/câmera e confirmar xrefs encontrados no Ghidra;
+- um **scanner de memória próprio** em `tools/` (Python + `ReadProcessMemory`/`VirtualQueryEx` via `ctypes`):
+  busca por valor exato/float com tolerância, refinamento por "mudou/não mudou", varredura de ponteiros e
+  verificação de AOB no processo vivo. Resultados viram texto em `research/`, reprodutíveis e versionados.
 
-### Atualização 2026-12-11 — instalador do site recusado
+Histórico: o usuário escolheu primeiro instalar manualmente, depois autorizou o download automático, que
+foi recusado pelo motivo abaixo. Isso levou à decisão final.
+
+### Instalador do site recusado (2026-12-11)
 
 O usuário autorizou o download automático. O link de "Download Cheat Engine 7.7" da página oficial
 (`d26wycat0wzxvu.cloudfront.net/…exe`, servido como `CheatEngine77.exe`, 6 881 488 bytes, SHA-256
@@ -126,10 +129,10 @@ executado**:
   "P" e "t"), técnica usada para escapar de detecção por string;
 - é um wrapper Inno Setup de ofertas de terceiros em volta do instalador real.
 
-Conclusão: tratado como fonte não confiável; o arquivo foi apagado e **não foi executado**. Caminhos
-restantes: instalador limpo do Patreon (o usuário baixa), compilar o Cheat Engine a partir do código-fonte
-oficial (github.com/cheat-engine/cheat-engine, Lazarus/Free Pascal), ou seguir sem ele (x32dbg + scanner
-próprio).
+Conclusão: tratado como fonte não confiável; o arquivo foi apagado e **não foi executado**. Alternativas
+descartadas: instalador limpo do Patreon (pago) e compilação a partir do código-fonte oficial
+(github.com/cheat-engine/cheat-engine, Lazarus/Free Pascal — trabalhosa e desnecessária para o que o
+projeto precisa).
 
 ## D-010 — Script de instalação do Frida não executado · ADOTADA · 2026-12-11
 

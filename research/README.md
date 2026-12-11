@@ -10,14 +10,14 @@ numerado por tema e traz a evidência que a sustenta.
   Mesmo assim o mod vai localizar tudo por **assinatura AOB**, nunca por endereço fixo.
 - **Status de cada achado** (obrigatório):
   - `CONFIRMADO-ESTÁTICO` — sustentado por xrefs/pseudocódigo no Ghidra/REA.
-  - `CONFIRMADO-RUNTIME` — validado com o jogo rodando (x32dbg / Cheat Engine), com a sessão descrita.
+  - `CONFIRMADO-RUNTIME` — validado com o jogo rodando (x32dbg / scanner próprio em `tools/`), com a sessão descrita.
   - `HIPÓTESE` — plausível, ainda sem prova. Dizer o que falta para confirmar.
   - `REFUTADO` — testado e falso; manter a nota para ninguém repetir o caminho.
 - **Evidência**: RVA, xrefs (quem chama / quem é chamado), trecho de pseudocódigo ou disassembly
   curto (só o necessário — nunca dumps grandes do binário), strings de referência e, para AOB,
   a assinatura com wildcards e quantas ocorrências ela tem no `.text`.
 - Nada de bytes do jogo além de trechos mínimos para assinaturas. Dumps, bancos do Ghidra e tabelas
-  do Cheat Engine ficam fora do repositório (`.gitignore`).
+  de scanner ficam fora do repositório (`.gitignore`).
 
 ## Índice
 

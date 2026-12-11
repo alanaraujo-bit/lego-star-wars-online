@@ -12,7 +12,7 @@ pela rede, com o PC do host autoritativo sobre o mundo.
 
 | Etapa | Status |
 |---|---|
-| 1. Setup | ✅ concluída — ferramentas validadas, backup verificado, build-alvo registrada. Cheat Engine: instalação manual pelo usuário (D-009) |
+| 1. Setup | ✅ concluída — ferramentas validadas, backup verificado, build-alvo registrada. Runtime sem Cheat Engine: x32dbg + scanner próprio (D-009) |
 | 2. Mapeamento estático (REA + Ghidra) | ⏳ próxima |
 | 3. Validação em runtime | — |
 | 4. PoC da câmera (marco de validação) | — |
