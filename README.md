@@ -15,8 +15,8 @@ pela rede, com o PC do host autoritativo sobre o mundo.
 | 1. Setup | ✅ concluída — ferramentas validadas, backup verificado, build-alvo registrada. Runtime sem Cheat Engine: x32dbg + scanner próprio (D-009) |
 | 2. Mapeamento estático (REA + Ghidra) | ✅ concluída — jogadores, input, câmera, troca de personagem e fase mapeados em `research/02`–`07`; restrição de distância não localizada no estático |
 | 3. Validação em runtime | ✅ concluída — "parede invisível" achada: `FUN_00415770`, limite de tela (85 % do quadro) com os dois humanos; fase, reinício e AOBs validados (`research/08-runtime-etapa3.md`) |
-| 4. PoC da câmera (marco de validação) | ⏳ próxima |
-| 5. DLL do mod | — |
+| 4. PoC da câmera (marco de validação) | ✅ passou — câmera segue só o jogador local e sem a "parede invisível", com o outro a 12+ unidades; patch reversível em memória (`tools/poc_camera.py`, `research/09-poc-camera.md`) |
+| 5. DLL do mod | ⏳ próxima |
 | 6. Rede | — |
 | 7. Sincronização de gameplay | — |
 | 8. Teste real e pacote | — |
@@ -52,7 +52,7 @@ O mod só conecta jogadores com este mesmo hash. Para conferir a sua cópia:
 
 ```
 src/        código do mod (DLL, rede, hooks) — a partir da etapa 4/5
-tools/      scripts de apoio (build, PE, REA, dump do Ghidra; runtime: lswmem.py, hwbp.py, gamectl.py)
+tools/      scripts de apoio (build, PE, REA, dump do Ghidra; runtime: lswmem.py, hwbp.py, gamectl.py, poc_camera.py)
 docs/       decisões técnicas, build-alvo, guias
 research/   engenharia reversa: cada achado com RVA, xrefs, pseudocódigo e status (fato x hipótese)
 ```

@@ -33,3 +33,4 @@ numerado por tema e traz a evidência que a sustenta.
 | [06-fase.md](06-fase.md) | Tabelas de dados, carga e troca de fase | CONFIRMADO-ESTÁTICO |
 | [07-metodo-etapa2.md](07-metodo-etapa2.md) | Como refazer o mapeamento (REA + Ghidra headless) | — |
 | [08-runtime-etapa3.md](08-runtime-etapa3.md) | Validação com o jogo rodando: campos, controles, a "parede invisível" (`FUN_00415770`), troca de fase, reinício, AOBs | CONFIRMADO-RUNTIME |
+| [09-poc-camera.md](09-poc-camera.md) | PoC da etapa 4: câmera num só jogador e sem o limite de tela, patches e AOBs | CONFIRMADO-RUNTIME |
