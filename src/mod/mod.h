@@ -8,7 +8,7 @@
 #include <stdint.h>
 
 #define MOD_NAME    "LSW Online"
-#define MOD_VERSION "0.3.0"
+#define MOD_VERSION "0.4.0"
 #define MOD_MARKER  "LSW-ONLINE-MOD"   /* o instalador procura esta marca antes de apagar a DLL */
 
 /* ---- log.c ---- */
@@ -109,7 +109,7 @@ typedef struct {
     uint32_t ev_tx, ev_rx, ev_resent;   /* canal confiável de eventos */
 } NetStatus;
 #define NET_EV_MAX 200          /* bytes de dados por evento */
-enum { EV_TEXT = 1 };           /* tipos de evento (bit 0x80 reservado) */
+enum { EV_TEXT = 1, EV_HP = 2 }; /* tipos de evento (bit 0x80 reservado); EV_HP: u8 vida antes, u8 depois */
 void     net_start(void);
 void     net_status(NetStatus *out);
 void     net_set_local(const NetSnap *s);                  /* thread do jogo */
@@ -130,6 +130,9 @@ typedef struct {
     uint32_t puppet_frames;    /* quadros em que o P2 recebeu input remoto */
     const char *join;          /* estado da entrada automática do P2 */
     char     notice[96];       /* último aviso (evento EV_TEXT ou do próprio mod), some em 6 s */
+    const char *chr;           /* estado do espelho de personagem (actor.c) */
+    int      p1_char, p2_char, p2_hp;
+    uint32_t blocked;          /* golpes locais no boneco ignorados */
 } SyncView;
 void sync_frame(void);
 void sync_view(SyncView *v);
@@ -146,6 +149,16 @@ void puppet_take_local(PuppetInput *out);      /* input do P1 local; zera o acum
 void puppet_set_remote(int active, const PuppetInput *in);  /* in->pressed: aplicado uma vez */
 uint32_t puppet_frames(void);                  /* quantas vezes o P2 recebeu input remoto */
 const char *puppet_autojoin(int want, uint32_t now_ms);  /* põe/tira o P2 do jogo conforme o remoto */
+
+/* ---- actor.c: personagem e vida do boneco (research/10) ---- */
+int  actor_init(void);                         /* desvia FUN_00438230 (dano de personagem) */
+const char *actor_frame(int stable, int guard, int remote_char, int client, uint32_t now);
+uint32_t actor_tag_mask(void);                 /* botão de troca: não vai para o boneco */
+uint32_t actor_blocked(void);
+void actor_local_hp(int has, int hp);          /* P1 local: perdas de vida viram EV_HP */
+void actor_remote_hit(int before, int after, uint32_t now);
+void actor_remote_hp(int hp, uint32_t now);
+void actor_view(int *p1c, int *p2c, int *p2hp);
 
 /* ---- d3d9hook.c ---- */
 int d3d9hook_install(void);

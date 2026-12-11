@@ -1,4 +1,4 @@
-# 10 — Sincronização de gameplay, parte 1 (etapa 7)
+# 10 — Sincronização de gameplay (etapa 7)
 
 Endereços em VA (`RVA = VA − 0x400000`). Testes na cópia de trabalho, jogo × `tools/netpeer.py`
 (127.0.0.1). Só memória do processo; nenhum arquivo do jogo foi alterado.
@@ -70,3 +70,40 @@ Repetiu 2 vezes nesta etapa, sempre ~1 s depois do `Reset` para janela feito por
 (minimizar/restaurar), com **código de saída 0** (o jogo saiu "normalmente"). Com `[window] windowed=1` a
 DLL cria o dispositivo já em janela e o truque deixa de ser preciso; nos 7 lançamentos seguintes assim
 não houve saída.
+
+## Parte 2 — troca de personagem — CONFIRMADO-RUNTIME
+
+Troca por botão (`FUN_00487dc0`, por personagem humano): com o recém-pressionado `[0x802284]` (`0x10`, K)
+o alvo é o próximo membro do grupo na lista de personagens da fase (`FUN_00486f60`, a partir de
+`obj+0x28D`), que pode ser outro humano. Para um alvo da IA, chama `FUN_004876a0(eu, alvo, 0, 0, 1)`.
+Para o outro jogador humano, monta um pedido que os dois têm de apertar: `[0x87A7E8]` = alvo,
+`[0x87A7EC]` = quem pediu, prazo `[0x87A7F0]` (float). Quando o outro aperta, o par confere e liga
+`[0x87A7F4] = 1`. Em `FUN_00434a20` (update do grupo, todo quadro), com `[0x87A7F4] == 1` e os dois
+objetos em condição (`+0x1FC` bits `1` e `0x1000`, `+0x28B == 0`, `+0x7C5 & 2 == 0`), o jogo chama
+`FUN_004876a0([0x87A7E8], [0x87A7EC], 0, 0, 1)` e, se deu certo, toca o som, acerta a
+câmera e o HUD (`FUN_0055e1b0(0, char P1, char P2)`) e limpa o pedido.
+
+`FUN_004876a0(A, B, …)` troca entre os dois objetos: o bloco de controle (`+0xCA4`), o bit de humano
+(`+0x1FC & 0x80`), o índice do slot (`+0x280`, e com ele `[0x93D810 + i*4]`) e a vida (`+0x107F`, limitada
+ao máximo do novo personagem). Não move ninguém. O P1/P2 são recalculados dos slots 0 e 1
+(`FUN_0055e410`).
+
+**O mod usa o pedido de troca** para os dois casos: escreve `[0x87A7E8]`, `[0x87A7EC]`, `[0x87A7F0] = 1.0`
+e `[0x87A7F4] = 1`, e o jogo troca no quadro seguinte, com som e HUD. Funciona também entre um humano e
+um membro da IA. Testado: P2 trocando entre Qui-Gon (104), Obi-Wan (1) e TC-14 (71) a cada 4–5 s.
+Vale para os dois lados (`A` = P1, `B` = P2), o que o mod usa quando o cliente cede o personagem.
+
+`char_id` em `Negotiations_a`: Qui-Gon 104, Obi-Wan 1, TC-14 71; um droide inimigo da sala seguinte, 67.
+
+## Parte 2 — dano e morte — CONFIRMADO-RUNTIME
+
+`FUN_00438230(atacante, vítima, dano, flags, ?)` (cdecl, 33 chamadas) é o dano de personagem. Sai cedo se
+a vítima tem `+0x1010 > 0` (float: invencível, ex. piscando depois de um golpe ou ao renascer). `dano = −1`
+mata. Atacante 0 é aceito (dano do cenário). Com `flags = 0`, o jogo pega `FUN_0058b720(atacante)`, que
+devolve 0 para atacante 0. Para um jogador humano, chegar a 0 leva a `+0x107F = 0` e derruba moedas. O
+personagem desmonta e o jogo o faz renascer ~2 s depois com a vida cheia (`+0x107E`).
+
+O mod desvia a entrada (`83 EC 4C A1 70 95 82 00`, 8 bytes para um trampolim) para ignorar golpes locais
+no boneco. Para repetir um golpe do remoto, chama a original com atacante 0, zerando `+0x1010` antes.
+O jogo mostra o golpe, a piscada e a morte. Golpe que chega durante a invencibilidade de quem acabou de
+renascer volta sem efeito; a vida do snapshot corrige 0,7 s depois.

@@ -34,4 +34,4 @@ numerado por tema e traz a evidência que a sustenta.
 | [07-metodo-etapa2.md](07-metodo-etapa2.md) | Como refazer o mapeamento (REA + Ghidra headless) | — |
 | [08-runtime-etapa3.md](08-runtime-etapa3.md) | Validação com o jogo rodando: campos, controles, a "parede invisível" (`FUN_00415770`), troca de fase, reinício, AOBs | CONFIRMADO-RUNTIME |
 | [09-poc-camera.md](09-poc-camera.md) | PoC da etapa 4: câmera num só jogador e sem o limite de tela, patches e AOBs | CONFIRMADO-RUNTIME |
-| [10-sincronizacao-etapa7.md](10-sincronizacao-etapa7.md) | Etapa 7: botões, boneco pelo input (hook de `FUN_00416190`), entrada/saída do P2, saída por ficar fora da tela, troca de fase pelo mod | CONFIRMADO-RUNTIME |
+| [10-sincronizacao-etapa7.md](10-sincronizacao-etapa7.md) | Etapa 7: botões, boneco pelo input (hook de `FUN_00416190`), entrada/saída do P2, saída por ficar fora da tela, troca de fase pelo mod, troca de personagem (`[0x87A7E8..F4]`), dano/morte (`FUN_00438230`) | CONFIRMADO-RUNTIME |

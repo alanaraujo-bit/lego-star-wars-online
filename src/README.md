@@ -12,6 +12,7 @@ sozinho da própria pasta (D-005). C puro, Win32/x86, compilado com `zig cc` (D-
 | `mod/game.c` | identificação da build, busca AOB, patches do PoC da câmera, leitura de jogadores/câmera/fase (D-012) |
 | `mod/net.c` | transporte UDP: handshake com hash do exe, snapshots, PING, reconexão, interpolação, canal confiável de eventos ([docs/rede.md](../docs/rede.md)) |
 | `mod/sync.c` | ponte jogo ↔ rede: manda o P1 local, corrige o P2 boneco, P2 automático, segue a fase do host, avisos |
+| `mod/actor.c` | personagem e vida do boneco: espelha a troca de personagem do remoto pelo pedido de troca do jogo, cliente cede quando os dois têm o mesmo, boneco imune ao dano local e golpes/morte do remoto repetidos nele (desvio de `FUN_00438230`) |
 | `mod/puppet.c` | input do personagem: desvia `FUN_00416190` para capturar o P1 e injetar o input remoto no P2; entrada/saída automática do P2 ([research/10](../research/10-sincronizacao-etapa7.md)) |
 | `mod/d3d9hook.c` | hook `Direct3DCreate9` (IAT) → `CreateDevice` → `Reset`/`Present` (vtable); overlay de debug e teclas |
 | `mod/lsw-online.ini` | configuração padrão comentada |

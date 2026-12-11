@@ -73,8 +73,12 @@ Para o que não pode se perder (avisos agora; dano, coletáveis e objetos depois
 cumulativo: cada evento tem um id de 16 bits; o remetente reenvia todos os pendentes, do mais antigo em
 diante, a cada `max(60 ms, 1,5 × RTT + 20 ms)` ou logo que entra um novo; o destinatário entrega só o id
 esperado, em ordem, e responde ACK com o próximo que quer. Fila de 64 eventos de até 200 bytes por lado;
-tudo recomeça (ids em 1) a cada sessão. Tipos: `1 EV_TEXT` (aviso em texto, aparece no overlay por 6 s).
-Hoje cada lado manda um aviso quando a própria fase muda ("fulano entrou em Negotiations_a").
+tudo recomeça (ids em 1) a cada sessão. Tipos:
+
+| Tipo | Dados | Uso |
+|---|---|---|
+| 1 EV_TEXT | texto | aviso no overlay por 6 s; cada lado avisa quando a própria fase muda ("fulano entrou em Negotiations_a") |
+| 2 EV_HP | `antes u8, depois u8` | o P1 de quem manda perdeu vida (golpe; `depois = 0` é morte) |
 
 ### Estados
 
@@ -116,11 +120,28 @@ O overlay mostra `no P2 (input)` / `no P2 (salto)` com o erro antes da correçã
 `outra fase`, `sem P2 local (F2)`, `remoto sem jogador`. `puppet=pos` volta ao modo da etapa 6: escreve
 posição (+0x5C), velocidade (+0x68) e direção (+0x58, +0x5A, +0x27A) direto, sem animação.
 
+### Personagem e vida do boneco (`actor.c`)
+
+- **Personagem**: o P2 local passa a ser o mesmo personagem (`char_id`) que o P1 do outro PC. Quando o
+  remoto troca (tecla K no PC dele), o P2 local troca para o membro do grupo com aquele `char_id`, pelo
+  pedido de troca do próprio jogo: há som, o HUD muda o retrato e a vida passa junto (`research/10`). A
+  tecla de troca do remoto não chega ao boneco, para o jogo local não escolher outro alvo.
+- **Os dois com o mesmo personagem** (o começo de toda fase, porque os dois PCs têm o slot 0 no P1; ou
+  os dois trocando para o mesmo ao mesmo tempo): o host espera e o **cliente cede**, trocando o próprio
+  P1 com o P2. O jogador do cliente fica no mesmo lugar e com a mesma vida, só muda de personagem. Ex.:
+  host Qui-Gon, cliente entra como Qui-Gon e passa a Obi-Wan logo que o P2 aparece.
+- **Vida**: cada PC manda na vida do próprio P1. O boneco é imune ao dano local (os inimigos e o
+  jogador local não o machucam; o overlay conta os golpes ignorados). Cada golpe do remoto chega como
+  `EV_HP` e é repetido no boneco pela função de dano do jogo, que mostra o golpe, a piscada e, em 0, a
+  morte e o renascimento. Ganhos de vida vêm do `hp` do SNAP.
+- Personagem que não está no grupo local (ex.: Free Play com escolhas diferentes): o overlay mostra
+  `personagem do remoto fora do grupo` e o P2 fica como está.
+
 ### P2 automático (`auto_join=1`)
 
 Com o remoto na mesma fase e o P2 local fora do jogo, a DLL faz o que o F2 faria, sem a tela de pausa:
 associa o teclado 2 ao slot 1 e marca o slot para entrar no quadro seguinte (`research/10`). Tenta de novo
-a cada 2 s até o P2 aparecer. Sem o remoto por 3 s (caiu ou mudou de fase), tira o P2 que ela mesma pôs.
+a cada 1 s até o P2 aparecer (no começo da fase o jogo costuma ignorar as 2 primeiras). Sem o remoto por 3 s (caiu ou mudou de fase), tira o P2 que ela mesma pôs.
 Com o limite de tela desligado (sempre no online), o jogo também deixa de derrubar o jogador que fica fora
 da tela (patch em `FUN_00427ec0`).
 
@@ -147,6 +168,12 @@ ninguém. O cliente precisa estar dentro do jogo (Novo jogo/Carregar) para segui
 | P2 automático | entra ~0,3 s depois da conexão, sem tela de pausa; fica no jogo; sai 3 s depois que o remoto some |
 | Eventos com 30 % de perda e 30 ms de jitter (aviso a cada 0,5 s, 15 s) | 29 de 29 entregues, em ordem, sem duplicata |
 | Jogo cliente no hub × `netpeer host --fase 3` | cliente pede `Negotiations_a`, carrega (letreiro do Episódio I) e o P2 entra quando a fase termina de carregar; os avisos de fase chegam ao par |
+| **Parte 2** — cliente, host anuncia o mesmo personagem do P1 (Qui-Gon) | 12 ms depois de o P2 entrar o cliente cede: P1 Obi-Wan no mesmo lugar, P2 Qui-Gon, retratos do HUD certos |
+| Host, cliente anuncia o mesmo personagem | overlay `mesmo personagem: o cliente troca`, P2 continua Obi-Wan |
+| Remoto troca entre 3 personagens a cada 4–5 s (`--personagem 104,71,1`) | P2 troca junto a cada vez, com som e HUD; o P1 local não muda |
+| Tecla de troca do remoto (`--botao 10`, 8 vezes) | nenhuma troca local |
+| Remoto perde 1 coração a cada 2–3 s (`--vida 4 --golpe-a-cada`), como cliente e como host | P2 local acompanha 4→3→2→1→0 com o efeito de golpe, desmonta, renasce com 4; um golpe que chegou durante a invencibilidade do renascimento foi recusado pelo jogo e a vida do snapshot o corrigiu em 0,7 s |
+| Inimigos atirando no boneco | 29 golpes ignorados numa rodada; o P1 local apanha normalmente e o par recebe os `EV_HP` |
 
 O protocolo foi testado nos dois papéis contra o `netpeer.py`. O teste jogo × jogo ainda não foi feito: o
 jogo não abre uma segunda instância no mesmo PC, nem sem o mod (a segunda fica na tela de carregamento
@@ -155,9 +182,10 @@ liga). Precisa de dois PCs: etapa 8, ou antes, se houver um segundo PC.
 
 ## Limitações conhecidas (resto da etapa 7)
 
-- O personagem (`char_id`) e a vida vão no SNAP mas ainda não são aplicados: se o remoto troca de
-  personagem, o P2 local continua o mesmo. Próximo passo: trocar o P2 para o membro do grupo com o mesmo
-  `char_id` (`FUN_004876a0`, `research/05`).
+- Trocar com o outro jogador humano (os dois apertando K um para o outro) ainda não passa pela rede: no
+  PC de cada um o pedido fica esperando o boneco, que nunca aperta.
+- Free Play: o grupo de cada PC depende da escolha de cada jogador; personagem fora do grupo local não é
+  espelhado.
 - Veículos usam outro caminho de input (`FUN_00415c60`) e ainda não recebem o input remoto; ali só a
   correção de posição age.
 - Nada de mundo é sincronizado: inimigos, objetos, portas, peças, coletáveis, dano. Cada PC simula o

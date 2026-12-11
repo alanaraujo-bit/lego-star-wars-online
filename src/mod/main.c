@@ -63,7 +63,7 @@ static void mod_init(void)
         if (g_cfg.follow_slot >= 0) patch_camera(g_cfg.follow_slot);
         if (g_cfg.screen_limit_off) patch_screen_limit(1);
     } else LOG("assinaturas dos patches nao conferem; patches desativados");
-    if (g_cfg.net_mode && g_cfg.net_puppet_input) puppet_init();   /* boneco movido pelo input remoto */
+    if (g_cfg.net_mode && g_cfg.net_puppet_input) { puppet_init(); actor_init(); }   /* boneco: input, personagem e vida do remoto */
     net_start();
     d3d9hook_install();   /* Present também atende F9/F10 e o keep_running_unfocused */
 }

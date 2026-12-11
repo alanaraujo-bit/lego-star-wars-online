@@ -52,6 +52,7 @@ static void level_events(uint32_t now, int level)
     uint8_t type; char buf[NET_EV_MAX + 1]; int len;
     while (net_event_poll(&type, buf, &len)) {
         if (type == EV_TEXT) { buf[len] = 0; notice(now, "%s%s", buf, ""); }
+        else if (type == EV_HP && len >= 2) actor_remote_hit((uint8_t)buf[0], (uint8_t)buf[1], now);
     }
 }
 
@@ -106,6 +107,7 @@ void sync_frame(void)
         s.flags = SNAP_HAS_PLAYER;
         memcpy(s.pos, me.pos, 12); memcpy(s.vel, me.vel, 12);
         s.yaw = me.yaw; s.char_id = me.char_id; s.hp = me.hp;
+        actor_local_hp(level_idx > 0 && !game_level_pending(), me.hp);
         if (puppet_ready()) {
             PuppetInput in; puppet_take_local(&in);
             s_pend |= in.pressed;
@@ -113,6 +115,7 @@ void sync_frame(void)
             s.held = in.held; s.move_dir = in.dir; s.move_mag = in.mag;
         }
     }
+    else actor_local_hp(0, 0);
     s.pressed = s_batch; s.press_seq = s_bseq;
     net_set_local(&s);
 
@@ -137,6 +140,10 @@ void sync_frame(void)
     }
     else if (game_player_write(1, v.s.pos, v.s.vel, v.s.yaw)) v.applied = "no P2";
     else                                            v.applied = "sem P2 local (F2)";
+    v.chr = actor_frame(stable, active, active ? v.s.char_id : -1, g_cfg.net_mode == 2, now);
+    if (active) actor_remote_hp(v.s.hp, now);
+    actor_view(&v.p1_char, &v.p2_char, &v.p2_hp);
+    v.blocked = actor_blocked();
     if (v.valid) { s_rx_seq = v.s.press_seq; follow_host(now, &v.s, level_idx); }   /* lotes vistos fora do boneco não disparam depois */
     if (s_notice_ms && now - s_notice_ms < 6000) memcpy(v.notice, s_notice, sizeof v.notice);
     puppet_set_remote(active, &rin);

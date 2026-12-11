@@ -80,7 +80,7 @@ static void inject(uint32_t obj)
     if (!ctrl) return;
     uint32_t dev = *(uint32_t *)ctrl;
     if (!dev) return;                    /* sem dispositivo o jogo leria o analógico como (-127,5, ...) */
-    uint32_t dm = dirmask(), held = s_rem.held & ~dm, edge = 0;
+    uint32_t dm = dirmask() | actor_tag_mask(), held = s_rem.held & ~dm, edge = 0;   /* a troca de personagem vem de actor.c */
     if (s_rem_press_pending) {
         edge = s_rem.pressed & ~dm; s_rem_press_pending = 0;
     }
@@ -181,7 +181,7 @@ const char *puppet_autojoin(int want, uint32_t now_ms)
     if (want) s_want_lost_ms = 0;
     else if (!s_want_lost_ms) s_want_lost_ms = now_ms ? now_ms : 1;
     if (want && !human) {
-        if (now_ms - s_join_try_ms < 2000) return "P2 entrando";
+        if (now_ms - s_join_try_ms < 1000) return "P2 entrando";
         if (*(volatile uint32_t *)A_BUSY || *(volatile uint32_t *)A_MENU || s_cutscene() != -1) return "P2 aguardando a fase";
         s_join_try_ms = now_ms;
         int dev = 13;                    /* teclado 2 do slot 1 (FUN_006d9510(10, 1)), research/08 */

@@ -13,6 +13,8 @@ Opções: --name NOME  --raio 3.0  --hz 30  --perda 0.1 (fração de snapshots d
         --parado (fica no centro, sem analógico)  --botao 8 --a-cada 2 (aperta o botão HEX a cada N s)
         --fase N (índice de levels.txt que este par diz estar; padrão: o mesmo do jogo)
         --evento 2 (manda um aviso EV_TEXT pelo canal confiável a cada N s; --perda também o afeta)
+        --personagem 12,15 --troca-a-cada 5 (char_id anunciado; com lista, troca a cada N s)
+        --vida 4 --golpe-a-cada 3 (perde 1 coração a cada N s com EV_HP; em 0, renasce 1,5 s depois)
         --jitter 40 (atraso aleatório extra em ms)  --segundos N  --hash-errado
         --exe CAMINHO (exe cujo SHA-256 vai no HELLO; padrão: cópia de trabalho)
 """
@@ -20,6 +22,7 @@ import argparse, hashlib, heapq, math, os, random, socket, struct, sys, time
 
 MAGIC, PROTO = 0x4F57534C, 2
 HELLO, WELCOME, REJECT, SNAP, PING, PONG, EVT, ACK = range(1, 9)
+EV_HP = 2
 EV_TEXT = 1
 HDR = struct.Struct('<IBBHI')                      # magic, proto, type, rsv, session
 SNAPF = struct.Struct('<IIIHHhbB3f3fIIHBBhH')      # NetSnap, 60 bytes (proto 2: + input e fase)
@@ -66,12 +69,34 @@ class Peer:
         a.peer_name = ''
         a.last_press, a.press_seq, a.center, a.yaw0, a.jump_t = time.monotonic(), 0, None, 0, -9.0
         a.rx_expect, a.ev_id, a.evq, a.ev_sent, a.last_ev, a.ev_tx, a.ev_rx = 1, 1, [], 0, 0, 0, 0
+        a.chars = [int(c) for c in args.personagem.split(',')] if args.personagem else []
+        a.char_i, a.last_swap, a.hp, a.last_hit, a.dead_t = 0, time.monotonic(), args.vida, time.monotonic(), None
 
     def now(a): return int((time.monotonic() - a.t0) * 1000)
 
     def level(a, r):
         if a.args.fase is not None: return a.args.fase
         return r[19] if r else -1
+
+    def char_hp(a, r):
+        """personagem e vida anunciados (--personagem/--troca-a-cada, --vida/--golpe-a-cada)"""
+        mono = time.monotonic()
+        if a.chars and a.args.troca_a_cada and mono - a.last_swap >= a.args.troca_a_cada and len(a.chars) > 1:
+            a.last_swap = mono                         # como no jogo: não dá para trocar para o personagem do outro jogador
+            for _ in a.chars:
+                a.char_i = (a.char_i + 1) % len(a.chars)
+                if a.chars[a.char_i] != r[5]: break
+            print(f'troca para o personagem {a.chars[a.char_i]}', flush=True)
+        ch = a.chars[a.char_i] if a.chars else r[5]
+        if a.hp is None: return ch, r[6]
+        if a.dead_t is not None and mono - a.dead_t >= 1.5:
+            a.dead_t = None; a.hp = a.args.vida; a.last_hit = mono; print('renasce', flush=True)
+        if a.args.golpe_a_cada and a.dead_t is None and mono - a.last_hit >= a.args.golpe_a_cada:
+            a.last_hit = mono; before = a.hp; a.hp -= 1
+            a.evq.append((a.ev_id, EV_HP, bytes([before, a.hp]))); a.ev_id = (a.ev_id + 1) & 0xFFFF; a.ev_tx += 1
+            print(f'golpe: vida {before} -> {a.hp}', flush=True)
+            if a.hp <= 0: a.dead_t = mono
+        return ch, a.hp
 
     def events(a, now):
         """Canal confiável: gera avisos (--evento) e reenvia os pendentes a cada 60 ms."""
@@ -147,13 +172,14 @@ class Peer:
             print(f'aperta {a.args.botao:#x} (lote {a.press_seq})', flush=True)
             if a.args.botao & 0x40: a.jump_t = mono          # 0x40 = pulo: simula o arco no y
         btn = int(a.args.botao)
+        ch, hp = a.char_hp(r)
         t = mono - a.jump_t
         jy, jvy = (2.3 * t - 2.875 * t * t, 2.3 - 5.75 * t) if 0 <= t <= 0.8 else (0.0, 0.0)
         if a.args.parado:
             if not a.center or a.center[3] != r[2]:          # recentra ao lado do P1 a cada fase nova
                 a.center = (r[8] + a.args.raio, r[9], r[10], r[2])
             cx, cy, cz, _ = a.center
-            return SNAPF.pack(a.seq, a.now(), r[2], 1, a.yaw0, r[5], r[6], 0, cx, cy + jy, cz, 0, jvy, 0,
+            return SNAPF.pack(a.seq, a.now(), r[2], 1, a.yaw0, ch, hp, 0, cx, cy + jy, cz, 0, jvy, 0,
                               0, btn, a.yaw0, 0, a.press_seq, a.level(r), 0)
         w = 1.0                                     # rad/s
         a.angle += w * dt
@@ -162,7 +188,7 @@ class Peer:
         x, z = cx + R * math.cos(a.angle), cz + R * math.sin(a.angle)
         vx, vz = -R * w * math.sin(a.angle), R * w * math.cos(a.angle)
         yaw = int((math.atan2(vx, vz) / (2 * math.pi)) * 65536) & 0xFFFF
-        return SNAPF.pack(a.seq, a.now(), r[2], 1, yaw, r[5], r[6], 0, x, cy + jy, z, vx, jvy, vz,
+        return SNAPF.pack(a.seq, a.now(), r[2], 1, yaw, ch, hp, 0, x, cy + jy, z, vx, jvy, vz,
                           0, btn, yaw, 255, a.press_seq, a.level(r), 0)
 
     def run(a):
@@ -218,6 +244,10 @@ def main():
     ap.add_argument('--evento', type=float, default=0)
     ap.add_argument('--botao', type=lambda v: int(v, 16), default=0)
     ap.add_argument('--a-cada', type=float, default=0)
+    ap.add_argument('--personagem', default='')
+    ap.add_argument('--troca-a-cada', type=float, default=0)
+    ap.add_argument('--vida', type=int, default=None)
+    ap.add_argument('--golpe-a-cada', type=float, default=0)
     args = ap.parse_args()
     if args.modo == 'sala':
         r = room_decode(args.alvo) if '.' not in args.alvo else None
