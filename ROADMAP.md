@@ -4,7 +4,7 @@ Ordem fixa. Cada etapa termina com README atualizado, commit e resumo (feito / p
 
 | # | Etapa | Critério de pronto | Status |
 |---|---|---|---|
-| 1 | **Setup** | Ferramentas instaladas e validadas (`rea doctor`), backup verificado por hash, cópia de trabalho, build-alvo registrada, repositório criado | ✅ concluída (Cheat Engine pendente, ver D-009) |
+| 1 | **Setup** | Ferramentas instaladas e validadas (`rea doctor`), backup verificado por hash, cópia de trabalho, build-alvo registrada, repositório criado | ✅ concluída (Cheat Engine: instalação manual, ver D-009) |
 | 2 | **Mapeamento estático** (REA + Ghidra) | Estruturas P1/P2 (posição, rotação, vida, personagem), update da câmera, restrição de distância, input por jogador, troca de personagem, carregamento de fase — cada um com RVA, xrefs e pseudocódigo em `research/`, separando fato de hipótese | ⏳ próxima |
 | 3 | **Validação em runtime** (x32dbg / Cheat Engine) | Achados confirmados com o jogo rodando; pointer chains e AOBs estáveis entre reinicializações | — |
 | 4 | **PoC da câmera** ⚑ | Patch reversível: sem restrição de distância, câmera segue só o jogador local com P2 longe. **Marco de validação do projeto** — se falhar, parar, documentar e propor alternativas | — |

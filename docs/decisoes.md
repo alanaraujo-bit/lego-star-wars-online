@@ -36,7 +36,7 @@ Todas de fonte oficial, com hash conferido quando o fornecedor publica um.
 | JDK | Temurin 25.0.5.1+2 (x64, full JDK) | Adoptium (github.com/adoptium) | `C:\tools\jdk-25.0.5.1+2` | SHA-256 = API Adoptium (abaixo) |
 | x64dbg | snapshot 2026-05-27 | github.com/x64dbg/x64dbg | `C:\tools\x64dbg\release` (`x32\x32dbg.exe`) | SHA-256 = digest do release (abaixo) |
 | Python | 3.13 (já instalado) | python.org | — | usado só em `tools/` |
-| Cheat Engine | — | — | — | **PENDENTE**, ver D-009 |
+| Cheat Engine | a instalar (manual) | cheatengine.org | — | instalação manual pelo usuário, ver D-009 |
 
 SHA-256 dos arquivos baixados (conferidos com o publicado pelo fornecedor):
 
@@ -100,19 +100,19 @@ O REA 7.1.0 admite o PE x86 do jogo com Ghidra no Windows (`research/01-ferramen
 (Ghidra headless direto ou REA no WSL2) não é necessário. Limitação aceita: o Ghidra via REA no Windows é
 somente leitura; anotações vão para `research/`.
 
-## D-009 — Cheat Engine · PENDENTE · 2026-12-11
+## D-009 — Cheat Engine instalado manualmente pelo usuário · ADOTADA · 2026-12-11
 
 O instalador Windows oficial do Cheat Engine 7.7 (cheatengine.org) é um stub que, segundo o próprio site,
 inclui "recomendações de software extra" de terceiros; o instalador limpo é distribuído só via Patreon. O
-repositório no GitHub não publica binários. Não foi instalado de forma automática para não aceitar ofertas
-de terceiros sem supervisão.
+repositório no GitHub não publica binários. Por isso não foi instalado de forma automática.
 
-Opções:
-1. O usuário instala manualmente pelo site oficial, recusando as ofertas (ou pelo link do Patreon).
-2. Seguir sem Cheat Engine: x32dbg cobre breakpoints/memória, e a varredura de memória da etapa 3 pode
-   ser feita por um script nosso (`ReadProcessMemory`) — mais trabalho, mas reprodutível e versionável.
+Opções consideradas:
+1. O usuário instala manualmente pelo site oficial, recusando as ofertas (ou pelo link do Patreon). **← escolhida**
+2. Seguir sem Cheat Engine (x32dbg + scanner próprio com `ReadProcessMemory`).
 
-Não bloqueia a etapa 2 (estática).
+Decisão do usuário em 2026-12-11: **instalação manual**. Passos e verificação em
+[docs/setup-cheat-engine.md](setup-cheat-engine.md). Não bloqueia a etapa 2 (estática); é necessário a
+partir da etapa 3. Ao instalar, registrar aqui a versão e o caminho.
 
 ## D-010 — Script de instalação do Frida não executado · ADOTADA · 2026-12-11
 
