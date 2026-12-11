@@ -61,16 +61,21 @@ projetos. Em vez de trocá-lo globalmente:
 
 Reversível: remover as duas variáveis de usuário e a entrada `rea` do `~/.claude.json` (há backup).
 
-## D-005 — Método de injeção da DLL · PROPOSTA (decidir na etapa 5)
+## D-005 — Método de injeção da DLL: proxy `dinput8.dll` · ADOTADA · 2026-12-11
 
 O exe importa `DINPUT8.dll` (`DirectInput8Create`) e o Windows procura DLLs primeiro na pasta do
-executável. Proposta: **proxy `dinput8.dll`** na pasta do jogo, que carrega a DLL real do System32 (SysWOW64,
-já que o processo é 32 bits) e encaminha `DirectInput8Create`, e então inicializa o mod.
+executável. A DLL do mod se chama **`dinput8.dll`**, fica na pasta do jogo e encaminha as 5 exportações da
+`dinput8.dll` real do sistema (carregada de `GetSystemDirectory`, que num processo 32 bits é o SysWOW64, na
+primeira chamada e fora do `DllMain`). No `DLL_PROCESS_ATTACH` o mod inicializa antes do `WinMain` do jogo.
 
 - Prós: sem injetor separado nem `CreateRemoteThread`; o mod sobe antes do loop do jogo; desinstalar =
-  apagar o arquivo; nenhum byte do exe é alterado.
+  apagar o arquivo; nenhum byte do exe em disco é alterado.
 - Contras: conflita com outros mods que usem o mesmo proxy (não é o caso aqui).
-- Alternativa: injetor (launcher) com `CreateProcess` suspenso + `LoadLibrary`. Fica como plano B.
+- Validado na cópia de trabalho (etapa 5): log mostra a ordem DllMain → `Direct3DCreate9` → `CreateDevice`
+  → `DirectInput8Create` encaminhado; teclado e controles seguem funcionando.
+- Segurança da instalação: `tools/install-mod.ps1` recusa `C:\Games\LEGO Star Wars` (D-002), confere o SHA-256
+  do exe e só sobrescreve/apaga uma `dinput8.dll` que tenha a marca `LSW-ONLINE-MOD`.
+- Plano B (não usado): launcher com `CreateProcess` suspenso + `LoadLibrary`.
 
 ## D-006 — Biblioteca de rede · PROPOSTA (decidir na etapa 6)
 
@@ -88,11 +93,22 @@ Inclinação: **ENet**.
 
 Decisão final na etapa 6, depois de medir o tamanho da DLL e definir o modelo de sala.
 
-## D-007 — Toolchain 32 bits · ADOTADA · 2026-12-11
+## D-007 — Toolchain 32 bits: `zig cc` (clang + mingw-w64) · ADOTADA (revisada) · 2026-12-11
 
-Tudo que roda dentro do processo do jogo (DLL do mod, MinHook, ENet) é compilado para **Win32 (x86)** com
-MSVC. Ainda não há compilador C++ nem CMake instalados na máquina; serão instalados (Visual Studio Build
-Tools, workload C++, componente x86) no início da etapa 5.
+Tudo que roda dentro do processo do jogo é compilado para **Win32 (x86)**. A proposta original era MSVC +
+CMake, que não estão instalados. Revisão na etapa 5: usamos o **Zig 0.17.1** que já estava em
+`C:\tools\zig\zig-x86_64-windows-0.17.1` (`zig.exe` SHA-256
+`8d6f248cdb0fc2ecd5e17c5282ef3f8a4b614beac12e6d27d12462cde59fe56b`) como compilador C:
+`zig cc -target x86-windows-gnu` (clang com headers/libs mingw-w64, que trazem `d3d9.h`). Um comando só,
+sem instalador de vários GB nem projeto do Visual Studio (`src/build.ps1`).
+
+- O mod é **C puro** por enquanto: os hooks atuais (IAT e vtable do D3D9) não precisam de MinHook.
+  Se a etapa 6/7 precisar de detours em funções do jogo, MinHook (C) e ENet (C) compilam com o mesmo
+  `zig cc`.
+- A DLL depende só de KERNEL32/USER32/GDI32 e do UCRT do sistema (`api-ms-win-crt-*`, presente no Windows
+  10+). Conferir com `python tools/peexports.py build/dinput8.dll`.
+- Reversível: se surgir necessidade de MSVC (depurar com PDB no Visual Studio, por exemplo), o código não
+  usa nada específico do clang.
 
 ## D-008 — Análise estática via REA no Windows, não WSL2 · ADOTADA · 2026-12-11
 
@@ -154,3 +170,15 @@ O REA continua sendo a ferramenta principal; o dump serve para busca textual em 
 repositório. No Windows, `XDG_CONFIG_HOME`/`XDG_CACHE_HOME` precisam apontar para pastas fora do
 `%APPDATA%` virtualizado (erro do OSGi). Detalhes em `research/07-metodo-etapa2.md`.
 
+## D-012 — Endereços na DLL: código por AOB, dados globais fixos atrás da identificação da build · ADOTADA · 2026-12-11
+
+- **Sítios de patch** (código) são achados por AOB única no `.text` e conferidos byte a byte antes de
+  escrever; se não baterem, o patch fica desativado e o log diz por quê (`research/09`).
+- **Dados globais** (party `0x93D830`, câmera `0x925188`, mundo `0x802C54`, foco `0x2975C44`) são lidos por
+  endereço fixo. Isso só é seguro porque a DLL **identifica a build** no `DllMain` (base `0x400000`,
+  `TimeDateStamp 0x4A92FD8C`, `SizeOfImage 0x2636000` — o exe não tem ASLR) e, se não for a build-alvo
+  (D-001), não instala patch nem hook nenhum: fica só como proxy transparente do `dinput8`.
+- Leituras de ponteiros do jogo passam por `ReadProcessMemory` no próprio processo (`safe_read`): um
+  ponteiro inválido durante carregamento de fase não derruba o jogo.
+- Isto ajusta o "nunca por endereço fixo" do README: a regra vale para código; para dados, a garantia é a
+  checagem da build. Se um dia suportarmos outra build (Steam), os dados também passam a AOB.

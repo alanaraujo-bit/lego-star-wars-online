@@ -125,7 +125,13 @@ def janela(w=1024, h=768):
     u32.AttachThreadInput(t2, t1, False)
     for _ in range(80):  # a recriação do dispositivo pode levar alguns segundos
         time.sleep(0.25)
-        if p.u32(REND + 0x158) == 1: return True
+        if p.u32(REND + 0x158) == 1:
+            # às vezes a janela volta com 2x2 px de tamanho: redimensiona a área cliente para w x h
+            time.sleep(1.0); r = wt.RECT(); u32.GetClientRect(hw, ctypes.byref(r))
+            if r.right < w // 2:
+                r = wt.RECT(0, 0, w, h); u32.AdjustWindowRect(ctypes.byref(r), u32.GetWindowLongW(hw, -16), False)
+                u32.SetWindowPos(hw, 0, 100, 100, r.right - r.left, r.bottom - r.top, 0x4 | 0x40)
+            return True
     return False
 
 class _KI(ctypes.Structure):

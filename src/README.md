@@ -1,17 +1,64 @@
-# src/
+# src/ — DLL do mod
 
-Código do mod. Vazio até a etapa 4 (PoC da câmera) / 5 (DLL).
+`mod/` gera a **`dinput8.dll`** do LSW Online: um proxy da `dinput8.dll` do sistema que o jogo carrega
+sozinho da própria pasta (D-005). C puro, Win32/x86, compilado com `zig cc` (D-007).
 
-Layout previsto:
+| Arquivo | Papel |
+|---|---|
+| `mod/main.c` | `DllMain`, encaminhamento das 5 exportações para a `dinput8.dll` real, inicialização |
+| `mod/dinput8.def` | exportações sem decoração (`DirectInput8Create`, `DllCanUnloadNow`, …) |
+| `mod/log.c` | `lsw-online.log` ao lado do exe (hora, thread, mensagem; recriado a cada execução) |
+| `mod/config.c` | `lsw-online.ini` ao lado do exe (`GetPrivateProfileInt`) |
+| `mod/game.c` | identificação da build, busca AOB, patches do PoC da câmera, leitura de jogadores/câmera/fase (D-012) |
+| `mod/d3d9hook.c` | hook `Direct3DCreate9` (IAT) → `CreateDevice` → `Reset`/`Present` (vtable); overlay de debug e teclas |
+| `mod/lsw-online.ini` | configuração padrão comentada |
+| `build.ps1` | compila para `build/dinput8.dll` e copia o ini |
+
+## Compilar e instalar
+
+```powershell
+powershell -File src\build.ps1
+powershell -File tools\install-mod.ps1                  # na cópia de trabalho (padrão)
+powershell -File tools\install-mod.ps1 -Uninstall
+```
+
+O instalador recusa a instalação original (D-002), confere o SHA-256 do exe e nunca sobrescreve uma
+`dinput8.dll` que não seja a nossa (procura a marca `LSW-ONLINE-MOD`). O ini só é copiado se ainda não existir.
+
+## No jogo
+
+- **F9**: mostra/esconde o overlay (canto inferior esquerdo): versão, fps, fase, posição de P1 e P2,
+  distância no plano XZ, posição e modo da câmera, estado dos patches, rede (desligada até a etapa 6).
+- **F10**: liga/desliga o PoC da câmera (câmera segue um só jogador + sem "parede invisível"; slot de
+  `follow_slot`, ou P1 se estiver `-1`).
+- As teclas só valem com a janela do jogo em foco.
+
+## Configuração (`lsw-online.ini`)
+
+| Seção / chave | Padrão | Efeito |
+|---|---|---|
+| `[mod] log` | 1 | grava o log |
+| `[overlay] enabled` | 1 | overlay começa visível |
+| `[camera] follow_slot` | -1 | -1 original; 0 segue P1; 1 segue P2 (aplicado na inicialização) |
+| `[camera] screen_limit_off` | 0 | 1 desliga `FUN_00415770` na inicialização |
+| `[window] keep_running_unfocused` | 1 | mantém `[0x2975C44] = 1` (como `-NoFocus_Process`): o jogo não pausa sem foco |
+
+Sem o ini, valem os padrões: o jogo fica igual ao original, só com o overlay.
+
+## O que a DLL faz ao carregar
+
+1. Lê o ini e abre o log.
+2. Confere a build (base, `TimeDateStamp`, `SizeOfImage`). Outra build → só proxy, nada mais (D-012).
+3. Acha os 3 sítios de patch por AOB e confere os bytes originais; aplica o que o ini pedir.
+4. Troca `Direct3DCreate9` na IAT do exe. No `CreateDevice` troca `Reset` e `Present` na vtable do
+   dispositivo. O overlay é texto GDI copiado para uma textura `MANAGED` (sobrevive ao `Reset`), desenhado
+   num quad com o estado do dispositivo salvo e restaurado por state block.
+
+Nada é escrito no exe em disco. Os patches são em memória e reversíveis (F10, ou `tools/poc_camera.py off`).
+
+## Previsto
 
 ```
-src/
-  CMakeLists.txt        alvo Win32 (x86) obrigatório — o jogo é 32 bits
-  proxy/                dinput8.dll proxy (D-005)
-  core/                 inicialização, config, log, scanner AOB
-  game/                 acesso às estruturas do jogo (jogadores, câmera, fase)
-  hooks/                MinHook: câmera, input, update de jogador, D3D9 EndScene (overlay)
-  net/                  transporte UDP, handshake por hash, snapshots, eventos
-  overlay/              overlay de debug
-third_party/            MinHook, ENet (submódulos ou vendorizados com licença)
+mod/net/      transporte UDP, handshake por hash, snapshots, eventos (etapa 6)
+third_party/  ENet / MinHook, se necessários (vendorizados com licença)
 ```
