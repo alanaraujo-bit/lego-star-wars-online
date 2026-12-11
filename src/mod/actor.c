@@ -35,6 +35,12 @@
 #define SWAP_WIN_MS 2500        /* os dois pedidos de troca entre jogadores têm de cair nessa janela */
 #define SWAP_HOLD_MS 1500       /* depois da troca, o espelho espera o snapshot do outro chegar */
 #define HP_QUIET_MS 700
+#define A_NCHARS    0x93D520u   /* personagens da fase: contagem */
+#define A_CHARS     0x93D524u   /* e base do vetor (passo 0x10D8) */
+#define CHAR_SIZE   0x10D8
+#define A_PAUSED    0x93B348u   /* 1 = menu de pausa aberto (FUN_0055c120 / FUN_0055c560) */
+#define A_PAUSED2   0x93B34Cu   /* outra tela que congela o jogo */
+#define MATCH_DIST2 (3.0f * 3.0f)   /* inimigo equivalente no outro PC: mesmo char_id, até 3 u */
 
 #define U32(a) (*(volatile uint32_t *)(a))
 #define S16(a) (*(volatile int16_t *)(a))
@@ -50,10 +56,39 @@ static struct { uint32_t p1, p2; int hp1, hp2; float pos[3]; uint32_t ms; } s_yi
 static uint32_t s_own_req_ms, s_rem_req_ms, s_hswap_ms;   /* troca entre os dois jogadores */
 static int      s_own_req;
 
+static uint32_t s_npc_tx, s_npc_rx, s_npc_miss, s_npc_blocked;
+typedef void (__cdecl *PauseFn)(int);
+static PauseFn  s_pause_open, s_pause_close;
+static int      s_induced, s_rem_pause_prev;
+
+static int in_party(uint32_t o)
+{
+    for (int i = 0; i < 8; i++) if (((volatile uint32_t *)A_SLOTS)[i] == o) return 1;
+    return 0;
+}
+
+/* Dano em inimigos: quem bate manda. Os golpes do boneco (atacante = P2) não valem no PC local; o PC
+ * do outro jogador manda cada golpe que o P1 dele deu (EV_DMG) e aqui ele é aplicado no inimigo
+ * equivalente (mesmo char_id, o mais próximo da posição informada). Membros do grupo ficam de fora. */
 static void __cdecl hk_damage(uint32_t atk, uint32_t victim, int dmg, uint32_t flags, int p5)
 {
-    if (s_guard && !s_allow && victim && victim == U32(A_P2) && victim != U32(A_P1)) { s_blocked++; return; }
+    uint32_t p1 = U32(A_P1), p2 = U32(A_P2);
+    if (s_guard && !s_allow && victim) {
+        if (victim == p2 && victim != p1) { s_blocked++; return; }
+        if (atk && atk == p2 && atk != p1 && victim != p1 && !in_party(victim)) { s_npc_blocked++; return; }
+    }
+    int send = s_guard && !s_allow && victim && atk && atk == p1 && victim != p1 && victim != p2 && !in_party(victim);
+    int before = send ? S8(victim + OFF_HP) : 0;
+    float pos[3]; if (send) memcpy(pos, (const void *)(victim + 0x5C), 12);   /* antes do empurrão */
     s_dmg(atk, victim, dmg, flags, p5);
+    if (send) {
+        int after = S8(victim + OFF_HP);
+        if (after != before) {
+            NetDmg e; e.char_id = S16(victim + OFF_CHAR); e.before = (uint8_t)before; e.after = (uint8_t)(after < 0 ? 0 : after);
+            e.flags = flags; e.rsv = 0; memcpy(e.pos, pos, 12);
+            if (net_event_send(EV_DMG, &e, sizeof e)) s_npc_tx++;
+        }
+    }
 }
 
 int actor_init(void)
@@ -69,6 +104,10 @@ int actor_init(void)
     uint8_t jmp[8] = { 0xE9, 0, 0, 0, 0, 0x90, 0x90, 0x90 };
     rel = (int32_t)((uint8_t *)hk_damage - (fn + 5)); memcpy(jmp + 1, &rel, 4);
     if (!write_code(fn, jmp, 8)) { LOG("actor: falha ao desviar FUN_00438230"); return 0; }
+    /* FUN_0055c120(slot): push 1 / mov [93B348h],1 / call…  FUN_0055c560(som): push 0 / mov [93B348h],0 / mov [93B34Ch],0 */
+    s_pause_open  = (PauseFn)aob_unique("6A 01 C7 05 48 B3 93 00 01 00 00 00 E8 ?? ?? ?? ?? D9 05");
+    s_pause_close = (PauseFn)aob_unique("6A 00 C7 05 48 B3 93 00 00 00 00 00 C7 05 4C B3 93 00 00 00 00 00 E8");
+    if (!s_pause_open || !s_pause_close) { LOG("actor: funções de pausa não encontradas (pausa não sincroniza)"); s_pause_open = NULL; }
     s_ready = 1;
     LOG("actor: dano desviado (FUN_00438230 em %p, trampolim %p)", fn, tr);
     return 1;
@@ -149,6 +188,60 @@ const char *actor_frame(int stable, int guard, int remote_char, int client, uint
     request_swap(p2, tgt);
     LOG("actor: P2 troca de %d para %d", S16(p2 + OFF_CHAR), remote_char);
     return "trocando personagem";
+}
+
+void actor_remote_dmg(const void *data, int len)
+{
+    NetDmg e; uint32_t p1, p2;
+    if (len < (int)sizeof e || !s_guard || !pair(&p1, &p2)) return;
+    memcpy(&e, data, sizeof e);
+    uint32_t n = U32(A_NCHARS), base = U32(A_CHARS), best = 0; float bd = MATCH_DIST2;
+    for (uint32_t i = 0; base && i < n && i < 512; i++) {
+        uint32_t o = base + i * CHAR_SIZE, f = U32(o + OFF_FLAGS);
+        if (o == p1 || o == p2 || S16(o + OFF_CHAR) != e.char_id || !(f & 1) || !(f & 0x1000) || S8(o + OFF_HP) <= 0 || in_party(o)) continue;
+        const float *q = (const float *)(o + 0x5C);
+        float dx = q[0] - e.pos[0], dy = q[1] - e.pos[1], dz = q[2] - e.pos[2], d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < bd) { bd = d2; best = o; }
+    }
+    if (!best) { s_npc_miss++; return; }
+    int cur = S8(best + OFF_HP), want = e.after;
+    if (want >= cur) return;
+    *(volatile float *)(best + OFF_INVULN) = 0.0f;
+    s_allow = 1;
+    s_dmg(p2, best, cur - want, e.flags, 0);     /* atacante = boneco: empurrão para o lado certo */
+    if (S8(best + OFF_HP) >= cur) {               /* flags recusadas aqui (estado diferente): o jogo escolhe */
+        *(volatile float *)(best + OFF_INVULN) = 0.0f;
+        s_dmg(p2, best, cur - want, 0, 0);
+    }
+    s_allow = 0;
+    s_npc_rx++;
+}
+
+/* Pausa: quando o outro jogador abre o menu de pausa, este PC abre o menu de pausa do P1 (o jogo para
+ * aqui também); quando ele fecha, fecha o que o mod abriu. Só a pausa aberta pelo próprio jogador vai
+ * na rede (SNAP_PAUSED), para as duas pausas não se realimentarem. Retorna 1 se o jogador daqui pausou. */
+int actor_pause(int stable, int remote_paused)
+{
+    int paused = U32(A_PAUSED) != 0;
+    if (!paused) s_induced = 0;
+    if (s_pause_open && stable) {
+        if (remote_paused && !s_rem_pause_prev && !paused && !U32(A_PAUSED2)) {
+            s_pause_open(0); s_induced = 1; paused = 1;
+            LOG("actor: o outro jogador pausou: pausa aberta aqui");
+        } else if (!remote_paused && s_rem_pause_prev && paused && s_induced) {
+            s_pause_close(1); s_induced = 0; paused = 0;
+            LOG("actor: o outro jogador voltou: pausa fechada aqui");
+        }
+        s_rem_pause_prev = remote_paused;
+    } else if (!remote_paused) s_rem_pause_prev = 0;
+    return paused && !s_induced;
+}
+
+int actor_paused(void) { return U32(A_PAUSED) != 0; }
+
+void actor_npc_stats(uint32_t *tx, uint32_t *rx, uint32_t *miss, uint32_t *blocked)
+{
+    *tx = s_npc_tx; *rx = s_npc_rx; *miss = s_npc_miss; *blocked = s_npc_blocked;
 }
 
 void actor_remote_swap(uint32_t now) { s_rem_req_ms = now ? now : 1; LOG("actor: o outro jogador pede troca"); }

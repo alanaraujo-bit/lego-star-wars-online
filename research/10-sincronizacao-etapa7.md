@@ -114,3 +114,20 @@ O mod desvia a entrada (`83 EC 4C A1 70 95 82 00`, 8 bytes para um trampolim) pa
 no boneco. Para repetir um golpe do remoto, chama a original com atacante 0, zerando `+0x1010` antes.
 O jogo mostra o golpe, a piscada e a morte. Golpe que chega durante a invencibilidade de quem acabou de
 renascer volta sem efeito; a vida do snapshot corrige 0,7 s depois.
+
+## Golpes em inimigos — CONFIRMADO-RUNTIME
+
+Os inimigos estão no mesmo vetor de personagens: `[0x93D520]` = contagem, `[0x93D524]` = base, passo
+`0x10D8` (em `Negotiations_a`, 26: grupo, dróides `c67`/`c70`/`c100` com vida 1, e reservas sem o bit
+`0x1000` em `+0x1FC`). Ao morrer, o bit `0x1000` cai e a vida vai a 0.
+
+Golpe de sabre do P1 num dróide: `FUN_00438230(P1, dróide, 1, 0x90C ou 0x88C, 0)`. Repetir com atacante
+= P2 e as mesmas flags derruba o dróide; com flags inventadas (`0x92`) a função sai sem efeito (algum dos
+desvios por flags), por isso o mod tenta de novo com `flags = 0` quando a vida não muda.
+
+## Pausa — CONFIRMADO-RUNTIME
+
+`[0x93B348]` = 1 enquanto o menu de pausa está aberto. `FUN_0055c120(slot)` abre (o slot vai para
+`[0x802AF8]`, dono do menu); `FUN_0055c560(som)` fecha; `FUN_0055c350` é uma variante sem slot (outra
+mensagem); `[0x93B34C]` é uma segunda trava lida junto em vários pontos. Chamadas da thread do jogo
+(`Present`), abrir e fechar funcionam como pelo Esc/Continuar.

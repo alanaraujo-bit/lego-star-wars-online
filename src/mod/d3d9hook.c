@@ -39,7 +39,7 @@ static int patch_ptr(void **slot, void *val, void **old)
 
 /* ---- overlay ---- */
 #define TEX_W 640
-#define TEX_H 226
+#define TEX_H 244
 static IDirect3DTexture9     *g_tex;
 static IDirect3DStateBlock9  *g_sb;
 static HDC g_dc; static HBITMAP g_bmp; static uint32_t *g_bits; static HFONT g_font;
@@ -58,15 +58,17 @@ static void overlay_text(wchar_t *out, size_t cap)
     if (v.has[1]) swprintf(p2, 64, L"(%.2f, %.2f, %.2f)", v.pos[1][0], v.pos[1][1], v.pos[1][2]);
     NetStatus ns; net_status(&ns);
     SyncView sv; sync_view(&sv);
-    wchar_t remote[384] = L"";
+    uint32_t ntx, nrx, nmiss, nblk; actor_npc_stats(&ntx, &nrx, &nmiss, &nblk);
+    wchar_t remote[512] = L"";
     if (ns.state == NET_CONNECTED) {
         if (sv.valid)
-            swprintf(remote, 384, L"remoto (%.2f, %.2f, %.2f) %hs  erro %.2f  btn %x\n%hs  buffer %d ms  rtt %d ms  eventos %u/%u (+%u)\n"
-                     L"personagem P1 %d  P2 %d  remoto %d  %hs\nvida P2 %d  remoto %d  golpes locais ignorados %u%hs%hs",
+            swprintf(remote, 512, L"remoto (%.2f, %.2f, %.2f) %hs  erro %.2f  btn %x\n%hs  buffer %d ms  rtt %d ms  eventos %u/%u (+%u)\n"
+                     L"personagem P1 %d  P2 %d  remoto %d  %hs\nvida P2 %d  remoto %d  golpes locais ignorados %u\n"
+                     L"inimigos: golpes meus %u  do outro %u (sem par %u)  do boneco ignorados %u%hs%hs",
                      sv.s.pos[0], sv.s.pos[1], sv.s.pos[2], sv.applied, sv.err, sv.s.held, sv.join, sv.buffer_ms, ns.rtt_ms,
                      ns.ev_tx, ns.ev_rx, ns.ev_resent, sv.p1_char, sv.p2_char, sv.s.char_id, sv.chr ? sv.chr : "",
-                     sv.p2_hp, sv.s.hp, sv.blocked, sv.notice[0] ? L"\naviso: " : L"", sv.notice);
-        else swprintf(remote, 384, L"remoto: aguardando snapshots  rtt %d ms", ns.rtt_ms);
+                     sv.p2_hp, sv.s.hp, sv.blocked, ntx, nrx, nmiss, nblk, sv.notice[0] ? L"\naviso: " : L"", sv.notice);
+        else swprintf(remote, 512, L"remoto: aguardando snapshots  rtt %d ms", ns.rtt_ms);
     }
     if (v.has[0] && v.has[1]) {
         float dx = v.pos[0][0] - v.pos[1][0], dz = v.pos[0][2] - v.pos[1][2];

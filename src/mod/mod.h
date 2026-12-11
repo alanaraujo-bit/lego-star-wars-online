@@ -98,6 +98,7 @@ typedef struct {               /* 60 bytes; mesmo layout em tools/netpeer.py */
 } NetSnap;
 #pragma pack(pop)
 #define SNAP_HAS_PLAYER 1
+#define SNAP_PAUSED     2   /* o jogador desse PC abriu o menu de pausa */
 
 enum { NET_OFF, NET_LISTEN, NET_CONNECTING, NET_CONNECTED, NET_REJECTED, NET_ERROR };
 typedef struct {
@@ -109,7 +110,16 @@ typedef struct {
     uint32_t ev_tx, ev_rx, ev_resent;   /* canal confiável de eventos */
 } NetStatus;
 #define NET_EV_MAX 200          /* bytes de dados por evento */
-enum { EV_TEXT = 1, EV_HP = 2, EV_SWAP = 3 }; /* bit 0x80 reservado; EV_HP: u8 vida antes, u8 depois; EV_SWAP: sem dados */
+enum { EV_TEXT = 1, EV_HP = 2, EV_SWAP = 3, EV_DMG = 4 }; /* bit 0x80 reservado; EV_HP: u8 vida antes, u8 depois; EV_SWAP: sem dados */
+#pragma pack(push, 1)
+typedef struct {               /* EV_DMG: golpe do P1 de quem manda num inimigo (24 bytes) */
+    int16_t  char_id;
+    uint8_t  before, after;    /* vida do inimigo antes/depois no PC de quem bateu */
+    uint32_t flags;            /* flags do golpe (FUN_00438230) */
+    float    pos[3];           /* posição do inimigo */
+    uint32_t rsv;
+} NetDmg;
+#pragma pack(pop)
 void     net_start(void);
 void     net_status(NetStatus *out);
 void     net_set_local(const NetSnap *s);                  /* thread do jogo */
@@ -155,7 +165,11 @@ int  actor_init(void);                         /* desvia FUN_00438230 (dano de p
 const char *actor_frame(int stable, int guard, int remote_char, int client, uint32_t now);
 uint32_t actor_tag_mask(void);                 /* botão de troca: não vai para o boneco */
 uint32_t actor_blocked(void);
-void actor_remote_swap(uint32_t now);           /* EV_SWAP: o outro jogador pediu troca com o boneco dele */
+void actor_remote_swap(uint32_t now);
+void actor_remote_dmg(const void *data, int len);  /* EV_DMG */
+int  actor_pause(int stable, int remote_paused);   /* retorna 1 se o jogador daqui pausou */
+int  actor_paused(void);
+void actor_npc_stats(uint32_t *tx, uint32_t *rx, uint32_t *miss, uint32_t *blocked);           /* EV_SWAP: o outro jogador pediu troca com o boneco dele */
 void actor_local_hp(int has, int hp);          /* P1 local: perdas de vida viram EV_HP */
 void actor_remote_hit(int before, int after, uint32_t now);
 void actor_remote_hp(int hp, uint32_t now);

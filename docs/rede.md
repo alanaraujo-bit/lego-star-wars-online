@@ -80,6 +80,7 @@ tudo recomeça (ids em 1) a cada sessão. Tipos:
 | 1 EV_TEXT | texto | aviso no overlay por 6 s; cada lado avisa quando a própria fase muda ("fulano entrou em Negotiations_a") |
 | 2 EV_HP | `antes u8, depois u8` | o P1 de quem manda perdeu vida (golpe; `depois = 0` é morte) |
 | 3 EV_SWAP | — | o P1 de quem manda pediu troca com o outro jogador (K perto do boneco) |
+| 4 EV_DMG | `char_id s16, antes u8, depois u8, flags u32, pos float×3, rsv u32` (24) | o P1 de quem manda acertou um inimigo (vida dele antes/depois, flags do golpe, posição antes do golpe) |
 
 ### Estados
 
@@ -143,6 +144,20 @@ posição (+0x5C), velocidade (+0x68) e direção (+0x58, +0x5A, +0x27A) direto,
   dois em seguida.
 - Personagem que não está no grupo local (ex.: Free Play com escolhas diferentes): o overlay mostra
   `personagem do remoto fora do grupo` e o P2 fica como está.
+- **Inimigos: quem bate manda.** Cada PC simula os próprios inimigos. Os golpes do boneco nos inimigos
+  locais não valem; cada golpe que o P1 dá num inimigo (e que tira vida) vai como `EV_DMG`, e o outro PC
+  aplica o mesmo golpe no inimigo de mesmo `char_id` mais perto da posição informada (até 3 u), com o
+  boneco como atacante (o empurrão sai na direção certa). Se as flags do golpe forem recusadas ali, o
+  jogo escolhe outras. Membros do grupo ficam de fora. O overlay conta golpes mandados, recebidos, sem
+  par e os do boneco ignorados.
+
+### Pausa
+
+Quem abre o menu de pausa manda o bit 1 do `flags`. O outro PC abre o menu de pausa do P1 dele
+(`FUN_0055c120(0)`, o mesmo do Esc), com o aviso "o outro jogador pausou o jogo" no overlay; quando o
+bit cai, fecha o menu que o mod abriu (`FUN_0055c560(1)`). Só a pausa aberta pelo próprio jogador vai na
+rede, então as duas não se realimentam. Se o jogador daqui escolher Continuar antes, o jogo dele segue
+(o boneco fica parado: com o jogo pausado, o outro PC manda input vazio).
 
 ### P2 automático (`auto_join=1`)
 
@@ -180,6 +195,8 @@ ninguém. O cliente precisa estar dentro do jogo (Novo jogo/Carregar) para segui
 | Remoto troca entre 3 personagens a cada 4–5 s (`--personagem 104,71,1`) | P2 troca junto a cada vez, com som e HUD; o P1 local não muda |
 | Tecla de troca do remoto (`--botao 10`, 8 vezes) | nenhuma troca local |
 | Remoto perde 1 coração a cada 2–3 s (`--vida 4 --golpe-a-cada`), como cliente e como host | P2 local acompanha 4→3→2→1→0 com o efeito de golpe, desmonta, renasce com 4; um golpe que chegou durante a invencibilidade do renascimento foi recusado pelo jogo e a vida do snapshot o corrigiu em 0,7 s |
+| Golpes em inimigos (jogo cliente em `Negotiations_a`) | P1 derruba 3 dróides (flags `0x90C`/`0x88C`): 3 `EV_DMG` mandados; `EV_DMG` do par num dróide em (5,4; 0; 0,4): dróide local a 0,1 u morre |
+| Pausa (par pausando 6 s a cada 96 s; Esc + Continuar no jogo) | o menu de pausa abre e fecha junto com o do par, com o aviso; Esc no jogo → o par vê a pausa, Continuar → o par vê a volta |
 | Troca entre jogadores (jogo cliente em `Negotiations_a`, par pedindo a cada 2 s, K do P1 a 0,55 u do boneco) | 2 de 2: P1 Obi-Wan → Qui-Gon e de volta, P2 o contrário, o par assume o personagem certo; no hub o K não troca entre humanos (modo 3) |
 | Inimigos atirando no boneco | 29 golpes ignorados numa rodada; o P1 local apanha normalmente e o par recebe os `EV_HP` |
 
@@ -194,8 +211,9 @@ liga). Precisa de dois PCs: etapa 8, ou antes, se houver um segundo PC.
   espelhado.
 - Veículos usam outro caminho de input (`FUN_00415c60`) e ainda não recebem o input remoto; ali só a
   correção de posição age.
-- Nada de mundo é sincronizado: inimigos, objetos, portas, peças, coletáveis, dano. Cada PC simula o
-  próprio mundo (o P2 boneco também pega peças no PC de quem o vê).
+- O mundo não é sincronizado além do dano em inimigos: cada PC simula os próprios inimigos (posições e
+  quais estão vivos podem divergir), objetos, portas, peças e coletáveis. Como o boneco recebe o input
+  do outro, ele quebra objetos, usa a Força e pega peças no PC de quem o vê, como o jogador faz no dele.
 - O cliente que segue o host entra na fase pelo começo (como pela porta do hub), não no mesmo ponto.
 - O teste com dois jogos de verdade continua pendente (precisa de dois PCs).
 

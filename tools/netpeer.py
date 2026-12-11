@@ -15,6 +15,8 @@ Opções: --name NOME  --raio 3.0  --hz 30  --perda 0.1 (fração de snapshots d
         --evento 2 (manda um aviso EV_TEXT pelo canal confiável a cada N s; --perda também o afeta)
         --personagem 12,15 --troca-a-cada 5 (char_id anunciado; com lista, troca a cada N s)
         --vida 4 --golpe-a-cada 3 (perde 1 coração a cada N s com EV_HP; em 0, renasce 1,5 s depois)
+        --golpe-inimigo 67,5.3,0,0.5 --golpe-apos 5 (manda um EV_DMG: mata o inimigo char 67 mais perto de (x,y,z))
+        --pausa-a-cada 20 --pausa-dura 4 (o boneco "abre o menu de pausa": flag SNAP_PAUSED)
         --pede-troca-a-cada 3 (pede troca com o outro jogador, EV_SWAP; com os dois pedidos em 2,5 s, assume o personagem dele)
         --jitter 40 (atraso aleatório extra em ms)  --segundos N  --hash-errado
         --exe CAMINHO (exe cujo SHA-256 vai no HELLO; padrão: cópia de trabalho)
@@ -23,7 +25,7 @@ import argparse, hashlib, heapq, math, os, random, socket, struct, sys, time
 
 MAGIC, PROTO = 0x4F57534C, 2
 HELLO, WELCOME, REJECT, SNAP, PING, PONG, EVT, ACK = range(1, 9)
-EV_HP, EV_SWAP = 2, 3
+EV_HP, EV_SWAP, EV_DMG = 2, 3, 4
 EV_TEXT = 1
 HDR = struct.Struct('<IBBHI')                      # magic, proto, type, rsv, session
 SNAPF = struct.Struct('<IIIHHhbB3f3fIIHBBhH')      # NetSnap, 60 bytes (proto 2: + input e fase)
@@ -73,6 +75,9 @@ class Peer:
         a.chars = [int(c) for c in args.personagem.split(',')] if args.personagem else []
         a.char_i, a.last_swap, a.hp, a.last_hit, a.dead_t = 0, time.monotonic(), args.vida, time.monotonic(), None
         a.my_req, a.their_req, a.last_req = 0.0, 0.0, time.monotonic()
+        a.npc_hit = [float(v) for v in args.golpe_inimigo.split(',')] if args.golpe_inimigo else None
+        a.npc_t0 = None
+        a.t0, a.was_paused, a.saw_pause = time.monotonic(), False, False
 
     def now(a): return int((time.monotonic() - a.t0) * 1000)
 
@@ -97,6 +102,13 @@ class Peer:
             a.my_req = a.their_req = 0.0
             a.chars, a.char_i = [a.their_char], 0
             print(f'troca entre jogadores: agora sou o personagem {a.their_char}', flush=True)
+        if a.npc_hit:
+            if a.npc_t0 is None: a.npc_t0 = mono
+            if mono - a.npc_t0 >= a.args.golpe_apos:
+                c, x, y, z = a.npc_hit; a.npc_hit = None
+                a.evq.append((a.ev_id, EV_DMG, struct.pack('<hBBI3fI', int(c), 1, 0, 0x90C, x, y, z, 0)))
+                a.ev_id = (a.ev_id + 1) & 0xFFFF; a.ev_tx += 1
+                print(f'golpe no inimigo {int(c)} em ({x}, {y}, {z})', flush=True)
         ch = a.chars[a.char_i] if a.chars else r[5]
         if a.hp is None: return ch, r[6]
         if a.dead_t is not None and mono - a.dead_t >= 1.5:
@@ -185,13 +197,22 @@ class Peer:
             if a.args.botao & 0x40: a.jump_t = mono          # 0x40 = pulo: simula o arco no y
         btn = int(a.args.botao)
         ch, hp = a.char_hp(r)
+        fl = 1
+        if a.args.pausa_a_cada:                      # pausa por --pausa-dura s a cada --pausa-a-cada s
+            ph = (mono - a.t0) % (a.args.pausa_a_cada + a.args.pausa_dura)
+            if ph >= a.args.pausa_a_cada: fl |= 2
+            if bool(fl & 2) != a.was_paused:
+                a.was_paused = bool(fl & 2); print('pausa' if a.was_paused else 'volta da pausa', flush=True)
+        if r[3] & 2 and not a.saw_pause: print('o jogo pausou', flush=True)
+        if not (r[3] & 2) and a.saw_pause: print('o jogo saiu da pausa', flush=True)
+        a.saw_pause = bool(r[3] & 2)
         t = mono - a.jump_t
         jy, jvy = (2.3 * t - 2.875 * t * t, 2.3 - 5.75 * t) if 0 <= t <= 0.8 else (0.0, 0.0)
         if a.args.parado:
             if not a.center or a.center[3] != r[2]:          # recentra ao lado do P1 a cada fase nova
                 a.center = (r[8] + a.args.raio, r[9], r[10], r[2])
             cx, cy, cz, _ = a.center
-            return SNAPF.pack(a.seq, a.now(), r[2], 1, a.yaw0, ch, hp, 0, cx, cy + jy, cz, 0, jvy, 0,
+            return SNAPF.pack(a.seq, a.now(), r[2], fl, a.yaw0, ch, hp, 0, cx, cy + jy, cz, 0, jvy, 0,
                               0, btn, a.yaw0, 0, a.press_seq, a.level(r), 0)
         w = 1.0                                     # rad/s
         a.angle += w * dt
@@ -200,7 +221,7 @@ class Peer:
         x, z = cx + R * math.cos(a.angle), cz + R * math.sin(a.angle)
         vx, vz = -R * w * math.sin(a.angle), R * w * math.cos(a.angle)
         yaw = int((math.atan2(vx, vz) / (2 * math.pi)) * 65536) & 0xFFFF
-        return SNAPF.pack(a.seq, a.now(), r[2], 1, yaw, ch, hp, 0, x, cy + jy, z, vx, jvy, vz,
+        return SNAPF.pack(a.seq, a.now(), r[2], fl, yaw, ch, hp, 0, x, cy + jy, z, vx, jvy, vz,
                           0, btn, yaw, 255, a.press_seq, a.level(r), 0)
 
     def run(a):
@@ -261,6 +282,10 @@ def main():
     ap.add_argument('--vida', type=int, default=None)
     ap.add_argument('--golpe-a-cada', type=float, default=0)
     ap.add_argument('--pede-troca-a-cada', type=float, default=0)
+    ap.add_argument('--golpe-inimigo', default='')
+    ap.add_argument('--pausa-a-cada', type=float, default=0)
+    ap.add_argument('--pausa-dura', type=float, default=4)
+    ap.add_argument('--golpe-apos', type=float, default=5)
     args = ap.parse_args()
     if args.modo == 'sala':
         r = room_decode(args.alvo) if '.' not in args.alvo else None

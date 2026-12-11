@@ -32,6 +32,7 @@ static int      s_rx_seq = -1;
 static LARGE_INTEGER s_qpf, s_last;
 static int      s_last_level = -2;
 static uint32_t s_follow_ms, s_notice_ms;
+static int      s_rpause;
 static char     s_notice[96];
 
 static void notice(uint32_t now, const char *fmt, const char *a, const char *b)
@@ -54,6 +55,7 @@ static void level_events(uint32_t now, int level)
         if (type == EV_TEXT) { buf[len] = 0; notice(now, "%s%s", buf, ""); }
         else if (type == EV_HP && len >= 2) actor_remote_hit((uint8_t)buf[0], (uint8_t)buf[1], now);
         else if (type == EV_SWAP) actor_remote_swap(now);
+        else if (type == EV_DMG) actor_remote_dmg(buf, len);
     }
 }
 
@@ -118,10 +120,18 @@ void sync_frame(void)
     }
     else actor_local_hp(0, 0);
     s.pressed = s_batch; s.press_seq = s_bseq;
-    net_set_local(&s);
 
     SyncView v; memset(&v, 0, sizeof v);
     v.valid = net_remote_sample(g_cfg.net_interp_ms, &v.s, &v.buffer_ms);
+    {   /* pausa: a do outro abre a daqui; com o jogo parado, nada de botão preso no boneco do outro PC */
+        int rp = v.valid && (v.s.flags & SNAP_PAUSED);
+        int st = level && level_idx > 0 && !game_level_pending();
+        if (rp && !s_rpause) notice(now, "o outro jogador pausou o jogo%s", "", 0);
+        s_rpause = rp;
+        if (actor_paused()) { s.held = 0; s.move_mag = 0; }
+        if (actor_pause(st, rp)) s.flags |= SNAP_PAUSED;
+    }
+    net_set_local(&s);
     int active = 0;
     PuppetInput rin; memset(&rin, 0, sizeof rin);
     /* fase carregada e estável: há entrada de fase, não é a de títulos, não há troca pedida e o P1 existe */
