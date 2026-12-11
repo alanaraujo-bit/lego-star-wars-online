@@ -13,7 +13,8 @@ Captura: PrintWindow da janela do jogo, que precisa estar em modo janela (comand
   python tools/gamectl.py vivo                      força "ativo" + NoFocus_Process
   python tools/gamectl.py key NOME [ms] [NOME ms]   segura cada tecla por ms (padrão 150)
   python tools/gamectl.py shot saida.png [W]        captura (W = largura reduzida opcional)
-Nomes: enter esc space up down left right w a s d i j k l z x c v q e r f 1..0 f1..f12 tab
+Nomes: enter esc space up down left right w a s d t y u i o p g h j k l z x c v q e r f
+       num0..num8 1..0 f1..f12 tab (combinação: w+d)
 """
 import ctypes, ctypes.wintypes as wt, sys, time, os
 sys.path.insert(0, os.path.dirname(__file__))
@@ -28,7 +29,7 @@ ACTIVE = 0x827610
 NOFOCUS = 0x2975C44
 
 SC = {'esc': 0x01, 'enter': 0x1C, 'space': 0x39, 'tab': 0x0F, 'bksp': 0x0E,
-      'w': 0x11, 'a': 0x1E, 's': 0x1F, 'd': 0x20, 'i': 0x17, 'j': 0x24, 'k': 0x25, 'l': 0x26,
+      'w': 0x11, 'a': 0x1E, 's': 0x1F, 'd': 0x20, 'i': 0x17, 'u': 0x16, 'o': 0x18, 'p': 0x19, 'y': 0x15, 't': 0x14, 'g': 0x22, 'h': 0x23, 'j': 0x24, 'k': 0x25, 'l': 0x26,
       'z': 0x2C, 'x': 0x2D, 'c': 0x2E, 'v': 0x2F, 'q': 0x10, 'e': 0x12, 'r': 0x13, 'f': 0x21,
       'up': 0xC8, 'down': 0xD0, 'left': 0xCB, 'right': 0xCD, 'numenter': 0x9C,
       'num8': 0x48, 'num2': 0x50, 'num4': 0x4B, 'num6': 0x4D, 'num5': 0x4C, 'num0': 0x52,
@@ -61,10 +62,14 @@ class WProc(Proc):
 WNDENUM = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
 
 def game_hwnd():
+    """Janela principal do jogo (classe TTalesWindow). Em tela cheia o Windows cria também um
+    'D3DProxyWindow' do mesmo processo, que não serve para foco nem captura."""
     pid = find_pid(); found = []
     def cb(h, _):
         p = wt.DWORD(); u32.GetWindowThreadProcessId(h, ctypes.byref(p))
-        if p.value == pid and u32.IsWindowVisible(h): found.append(h)
+        if p.value == pid:
+            c = ctypes.create_unicode_buffer(64); u32.GetClassNameW(h, c, 64)
+            if c.value == 'TTalesWindow': found.append(h)
         return True
     u32.EnumWindows(WNDENUM(cb), 0)
     return found[0] if found else None
@@ -118,7 +123,7 @@ def janela(w=1024, h=768):
     fg = u32.GetForegroundWindow(); t1 = u32.GetWindowThreadProcessId(fg, None); t2 = k32.GetCurrentThreadId()
     u32.AttachThreadInput(t2, t1, True); u32.ShowWindow(hw, 9); u32.SetForegroundWindow(hw)
     u32.AttachThreadInput(t2, t1, False)
-    for _ in range(20):
+    for _ in range(80):  # a recriação do dispositivo pode levar alguns segundos
         time.sleep(0.25)
         if p.u32(REND + 0x158) == 1: return True
     return False

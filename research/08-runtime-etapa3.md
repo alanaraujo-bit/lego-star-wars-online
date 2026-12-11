@@ -1,8 +1,9 @@
 # 08 — Validação em runtime (etapa 3)
 
 Endereços em VA (`RVA = VA − 0x400000`). Jogo: cópia de trabalho (`LEGOStarWarsSaga.exe`, SHA-256
-`239F6C09…D259113`), sessão de 2026-12-11, hub da cantina (`Map\Map\Map`, idx 325), P1 Qui-Gon e P2
-Obi-Wan, os dois humanos no teclado. Ferramentas: [`tools/lswmem.py`](../tools/lswmem.py) (leitura),
+`239F6C09…D259113`), sessões de 2026-12-11: hub da cantina (`Map\Map\Map`, idx 325) e Episódio I capítulo 1
+(`Episode_I\Negotiations\Negotiations_a`), P1 Qui-Gon e P2 Obi-Wan, os dois humanos no teclado, mais um
+reinício completo do jogo. Ferramentas: [`tools/lswmem.py`](../tools/lswmem.py) (leitura),
 [`tools/hwbp.py`](../tools/hwbp.py) (breakpoint de hardware), [`tools/gamectl.py`](../tools/gamectl.py)
 (modo janela + entrada por script). Nada foi escrito em arquivo do jogo: só memória do processo.
 
@@ -15,11 +16,18 @@ Obi-Wan, os dois humanos no teclado. Ferramentas: [`tools/lswmem.py`](../tools/l
 | Teclado de jogo/menus é lido por **DirectInput** (estado real do dispositivo), não pelas mensagens de janela | CONFIRMADO-RUNTIME |
 | Posição do jogador: só `FUN_00416d60` escreve; velocidade: `FUN_004ac620` → colisão → `FUN_005b3830` | CONFIRMADO-RUNTIME |
 | A câmera **não se afasta** para enquadrar os dois: fica a ~1,2–2 unidades do jogador mais próximo | CONFIRMADO-RUNTIME |
-| As "paredes" medidas no hub são **colisão estática do cenário**, iguais com P2 em lugares diferentes | CONFIRMADO-RUNTIME (8 paradas) |
-| Limite de distância entre P1 e P2 no hub | **REFUTADO até d ≈ 8** (P2 se afastou livre até 7,96) |
-| A parede parece "invisível" porque fica **fora do quadro** (atrás/abaixo da câmera, que encosta no limite da sala) | HIPÓTESE forte |
-| Limite em espaço de tela em fases maiores (mais abertas que o hub) | HIPÓTESE (não testado) |
-| AOBs e cadeias de ponteiros estáveis entre reinicializações | pendente |
+| **A "parede invisível" é `FUN_00415770`**: limite **de tela** (85 % do quadro) aplicado a cada jogador humano quando P1 e P2 são humanos | **CONFIRMADO-RUNTIME** (fase e hub; desligada na memória, os dois saem do quadro) |
+| Os planos do limite são montados por `FUN_00549a30(câmera)` em `0x9250F0` (6 planos × `0x18`) a partir dos cantos `±0,85` em `0x8021C8` e do FOV `[0x87B958]`/`[0x87B9B8]` | CONFIRMADO-RUNTIME |
+| Não existe limite de **distância** entre P1 e P2: a distância só importa porque a câmera fica perto (no hub trava com d ≈ 1,7; andando "para dentro" da tela P2 chegou a d ≈ 8) | CONFIRMADO-RUNTIME |
+| Outras paradas medidas no hub (cantos, mesas, terminal) eram colisão de cenário | CONFIRMADO-RUNTIME |
+| Troca de fase: `[0x951BA0] = &levels[i]` durante a transição, `[[0x802C54]+0x128]` = entrada atual (passo `0x130`, começa pelo caminho da fase) | CONFIRMADO-RUNTIME |
+| Endereços globais, campos e assinaturas iguais depois de reiniciar o jogo (só os objetos no heap mudam) | CONFIRMADO-RUNTIME |
+
+> **Correção.** A primeira versão desta nota (commit `4f333d6`) dizia "trava de distância REFUTADA no
+> hub" e atribuía a parede só ao cenário fora do quadro. Estava errado: as paradas testadas eram de
+> fato cenário, mas o limite de tela existe também no hub. Ele só não apareceu porque, naqueles testes,
+> um dos dois se afastava para o fundo da tela. Quando os dois vão para os lados, o limite aparece
+> (ver "A parede invisível").
 
 ## Campos confirmados com o jogo rodando
 
@@ -51,35 +59,92 @@ antigo**: o mod deve validar P2 junto com P1 e a contagem `[0x93D838]`.
 
 ## A "parede invisível"
 
-Método: P1 empurrado em cada direção por script, P2 parado, registrando 20×/s posição, velocidade,
-câmera (matriz `+0x38`) e o último contato da colisão (`+0x6A8`/`+0x1078`). Posição na tela calculada
-como `x/z` e `y/z` no espaço da câmera (o canto da tela fica em |x/z| ≈ 0,5, estimado pela captura).
+### Como apareceu
 
-Resultados:
+Na fase `Negotiations_a`, com P1 segurando A (esquerda) e P2 segurando → (direita) ao mesmo tempo,
+os dois pararam em `x/z ≈ −0,40` e `+0,40` (posição na tela no espaço da câmera; a borda real fica
+em `±0,524`). Por cerca de 3 s, **sem nenhum contato de colisão** (`+0x1078 = 0`), o P1 escorregou
+ao longo da borda, com a velocidade cortada para ~0,5 (a normal é 1,2). Na captura os dois aparecem
+encostados nas laterais, em chão aberto. No hub, depois do reinício, aconteceu igual com d ≈ 1,7–1,9.
 
-1. **Toda parada medida tinha contato com o cenário** (`+0x1078 ≥ 1`, `+0x27E = −1`, normal
-   horizontal). Ex.: (−30,60, −50,00), normal (0,88, −0,48): P1 parou no mesmo ponto com P2 a 4,69
-   **e** com P2 em outro lugar a 7,95. (−23,71, −53,70) e (−24,62, −54,96): idem, com P2 em posições
-   diferentes.
-2. **P2 se afastou do P1 parado até d = 7,96** em área livre, sem travar, até bater num NPC/móvel.
-3. A câmera não recua para enquadrar os dois: anda junto com o jogador e fica a ~1,2 unidade dele
-   quando ele vem em direção à câmera (P1 desce até `y/z ≈ −0,38`, a borda de baixo). O jogador para
-   na beirada da sala, que fica **fora do quadro**: por isso a parede parece invisível. As paradas que
-   o usuário mediu antes (d ≈ 8,28 com a câmera logo atrás e d ≈ 4,81) batem com isso.
-4. Quem escreve posição/velocidade durante o bloqueio (hardware breakpoint): só `FUN_004ac620`
-   (`0x4AEE5C`/`0x4AEEF9`, velocidade → alvo `+0xF18/+0xF20` via `FUN_0054FB40`), `FUN_005B3830`
-   (`0x5B3846`/`0x5B3854`, velocidade = deslocamento real / dt depois da colisão) e `FUN_00416d60`
-   (`0x4178E2`/`0x417908`, posição). Nenhum escritor extra aparece quando trava: o corte acontece
-   **dentro da varredura de colisão** `FUN_0068f940`.
-5. Num trecho P1 deslizou com `+0x1078 = 0` e velocidade ~0,5 preso perto de `x/z ≈ −0,35`, mas a
-   normal guardada tinha componente vertical grande (degrau/rampa) e o trecho terminou em colisão de
-   cenário. Não conta como prova de limite em tela.
+### O código
 
-Conclusão para a etapa 4: **no hub não existe trava de distância entre P1 e P2**. O que trava é o
-cenário, e a câmera compartilhada (que não se afasta nem gira para mostrar os dois) faz essa colisão
-aparecer fora da tela. Ainda falta repetir o teste numa fase aberta (capítulo do Episódio I) para
-descartar um limite em espaço de tela quando a câmera de trilho chega ao fim (`sock_limit_`,
-HIPÓTESE A de [04-camera.md](04-camera.md)).
+Breakpoint de hardware na escrita da velocidade-alvo `P1+0xF18/+0xF20` com o P1 preso na borda:
+além do caminho normal (`0x4AE85B`, alvo = rapidez × direção), aparece em 199 de 511 quadros o
+caminho `0x4AE9A9` de `FUN_004ac620`. Ele liga `0x10000000` em `+0xE20`, copia `+0x200/+0x208` para
+o alvo e zera os dois. Quem escreve `+0x200/+0x208` é **`FUN_00415770(personagem)`** (`0x415C18`).
+
+`FUN_00415770` (cdecl, chamada por `FUN_00434a20` e `FUN_004b6bf0`; CONFIRMADO-ESTÁTICO + RUNTIME):
+
+1. Sai cedo se: `[0x87B758] != 0`; `+0xEF4 & 0x10000000`; não é humano (`+0x1FC & 0x80`) nem
+   carregado por humano; `+0x28B != 0`; certos tipos (`+0x7B5` ∈ `+ 0x0F G 0x1F F Q`);
+   `+0xEF0 & 0x40000 == 0`; `[0x855E00] != 0`; `FUN_00574e20() != -1`. Numa fase específica com a
+   câmera no modo `0x0B` chama `FUN_00415510` em vez disso.
+2. Só age com **P1 e P2 humanos** (`[0x93D810]`/`[0x93D814]` com bit `0x80`), a menos que
+   `[0x9512A8] != 0`.
+3. Para cada plano, `FUN_0054fd90(pos+0x80, ponto, normal, 0, −raio, 0)` diz se o jogador está fora;
+   se estiver, `FUN_00572810` tira da velocidade a parte que aponta para fora e soma
+   `rapidez × normal` (empurrão para dentro). O raio é `+0x1DC` (0,10) nas laterais e `+0x1E0`
+   (0,21) em cima e embaixo. A rapidez vem do tipo do personagem (`[[+0x54]+0x24]+0x1C`).
+4. Planos usados: perto (`0x9250F0`), esquerda (`0x925108`), direita (`0x925120`) e, conforme o
+   ângulo da câmera e `[0x855E04]`, cima (`0x925138`) / baixo (`0x925150`).
+5. Grava o resultado em `+0x200/+0x208`, soma `dt` em `+0xDA8` e chama `FUN_0058b180`.
+
+Os planos são refeitos a cada quadro por **`FUN_00549a30(câmera)`** (chamada a partir do update da
+câmera). Para cada canto `(±0,85, ±0,85, 1)` em `0x8021C8`, ela multiplica X por `[0x87B958]` (0,524,
+tan da metade do FOV horizontal ≈ 55°) e Y por `[0x87B9B8]` (0,391 ≈ 43°, proporção 4:3), gira pela
+matriz da câmera e monta os planos com `FUN_005499b0`. O 6º plano (`0x925168`) não é usado aqui.
+`[0x8021F8]` = 5,0 é a distância do plano de fundo. Ou seja: **a parede fica em 85 % do quadro**,
+menos o raio do personagem, o que dá os ±0,40 medidos.
+
+### A prova
+
+Com o jogo rodando, `0x415770` (`83 EC 14…`) trocado por `C3` (`ret`, só na memória do processo):
+o mesmo teste levou P1 a `x/z = −0,945` e P2 a `+0,941`. Os dois saíram do quadro (a captura não
+mostra nenhum) e só pararam em paredes de verdade (contatos com normal). Com o byte original de volta,
+a função puxou os dois de novo para ±0,40. Isso vale como prévia do PoC da etapa 4, mas sozinho não
+basta: a câmera continua sendo uma só e tentando enquadrar o centro entre os dois.
+
+### Assinaturas (únicas no `.text` do arquivo e do processo, conferidas depois do reinício)
+
+| Função | AOB |
+|---|---|
+| `FUN_00415770` (limite de tela) | `83 EC 14 56 57 8B 7C 24 20 D9 87 A8 0D 00 00 33 F6 D9 5C 24 0C D9 EE D9 9F A8 0D 00 00 39 35 ?? ?? ?? ?? 0F 85 ?? ?? ?? ?? F7 87 F4 0E 00 00 00 00 00 10` |
+| `FUN_00549a30` (planos da câmera) | `83 EC 6C 53 55 8B 6C 24 78 56 57 8D 9D 1C 01 00 00 8D 74 24 1C BF ?? ?? ?? ?? 8D 9B 00 00 00 00 83 3D ?? ?? ?? ?? 00 D9 47 FC D8 0D ?? ?? ?? ?? 8D 85 B8 00 00 00` |
+
+### O que não era a parede
+
+- Paradas no hub em (−30,60, −50,00), (−23,71, −53,70), (−24,62, −54,96) e no terminal ao lado da
+  porta do Episódio I: contato com cenário (`+0x27E = −1`, normal horizontal), mesmo ponto com P2 em
+  outro lugar.
+- A câmera **não recua** para enquadrar os dois: fica a ~1,2–3 unidades do jogador mais próximo.
+  Por isso, no hub, o limite de tela já aparece com os dois a menos de 2 unidades.
+
+## Troca de fase (runtime)
+
+Do hub à fase: na porta do Episódio I os dois são levados para a sala do episódio; a porta do
+capítulo 1 abre o menu Story/Free Play/Challenge (U = Select do P1). Depois de escolher Story:
+
+| Momento | `[0x951BA0]` | `[[0x802C54]+0x128]` (caminho) | P1/P2 | contagem |
+|---|---|---|---|---|
+| hub | 0 | `0x6A13AD0` (`Map\Map\Map`) | heap A | 2 |
+| pedido | `0x69FBA10` | `0x6A13AD0` → 0 | heap A | 2 |
+| abertura | 0 | `0x69FBA10` `Episode_I\Negotiations\Negotiations_Intro` | heap B | 3 |
+| gameplay | `0x69FBC70` → 0 | `0x69FBC70` `Episode_I\Negotiations\Negotiations_a` | heap C | 3 (TC-14 no slot 2) |
+
+`[0x951BA0]` guarda o **endereço** da entrada pedida (não o índice) e volta a 0 quando a troca
+começa. A entrada começa pelo caminho da fase (passo `0x130`). P1/P2 são recriados a cada fase:
+o mod precisa reler `[0x93D830]`/`[0x93D834]` depois de cada troca.
+
+## Reinício
+
+O jogo foi fechado e aberto de novo (`LEGOStarWarsSaga.exe -NoFocus_Process` na cópia de trabalho).
+`-NoFocus_Process` liga `[0x2975C44] = 1`, como previsto. Câmera `0x925188`, blocos de controle
+`0x9253D0`/`0x925430`, mapa jogador→dispositivo (11, 13), donos dos dispositivos (0, 1) e flags
+humano iguais. P1/P2 em outros endereços do heap, como esperado, sempre achados por `[0x93D830]`/`[0x93D834]`.
+As duas AOBs acima seguem únicas. Em tela cheia o Windows cria também uma janela `D3DProxyWindow`
+do mesmo processo. A janela do jogo é a de classe `TTalesWindow` (= `REND+0x154`), e a volta para o
+modo janela pode levar alguns segundos.
 
 ## Como o teste roda sem ninguém no teclado
 
@@ -99,8 +164,8 @@ HIPÓTESE A de [04-camera.md](04-camera.md)).
 `pcconfig.txt` (`%LOCALAPPDATA%\LucasArts\…`) não tem chave de janela; a tabela de chaves fica em
 `0x825F20` (`FileVersion`, `ScreenWidth`, …, `WindowWidth`/`WindowLeft`…).
 
-## Pendências da etapa 3
+## Pendências
 
-- Repetir o teste da parede numa fase aberta (capítulo do Episódio I).
-- Validar troca de fase (`[0x951BA0]` ao entrar num capítulo), dano/vida e troca de personagem.
-- Reiniciar o jogo e conferir AOBs e cadeias de ponteiros (`[0x93D830]`, `[0x8021B4]`, `0x9253D0`).
+- Etapa 4 (PoC): desligar `FUN_00415770` não basta. A câmera precisa seguir só o jogador local
+  (`FUN_0040a570`/solver em `04-camera.md`) e o remoto pode sair do quadro.
+- Dano/vida e troca de personagem ficam para validar junto com a sincronização (etapa 7).

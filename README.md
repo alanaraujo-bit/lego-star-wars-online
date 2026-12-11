@@ -14,8 +14,8 @@ pela rede, com o PC do host autoritativo sobre o mundo.
 |---|---|
 | 1. Setup | ✅ concluída — ferramentas validadas, backup verificado, build-alvo registrada. Runtime sem Cheat Engine: x32dbg + scanner próprio (D-009) |
 | 2. Mapeamento estático (REA + Ghidra) | ✅ concluída — jogadores, input, câmera, troca de personagem e fase mapeados em `research/02`–`07`; restrição de distância não localizada no estático |
-| 3. Validação em runtime | ⏳ em andamento — no hub não há trava de distância P1–P2 (paredes são cenário fora do quadro); ver `research/08-runtime-etapa3.md` |
-| 4. PoC da câmera (marco de validação) | — |
+| 3. Validação em runtime | ✅ concluída — "parede invisível" achada: `FUN_00415770`, limite de tela (85 % do quadro) com os dois humanos; fase, reinício e AOBs validados (`research/08-runtime-etapa3.md`) |
+| 4. PoC da câmera (marco de validação) | ⏳ próxima |
 | 5. DLL do mod | — |
 | 6. Rede | — |
 | 7. Sincronização de gameplay | — |

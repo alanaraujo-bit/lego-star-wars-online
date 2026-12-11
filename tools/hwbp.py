@@ -152,6 +152,10 @@ def main(argv):
                                 val = p.rd(addrs[i], length)
                                 first[(eip, i)] = {k: r32(c, k) for k in ('eax', 'ecx', 'edx', 'ebx', 'esi', 'edi', 'ebp', 'esp')}
                                 first[(eip, i)]['valor'] = val.hex() if val else None
+                                st = p.rd(r32(c, 'esp'), 0x80)  # topo da pilha: candidatos a endereço de retorno
+                                if st:
+                                    ws = struct.unpack('<32I', st)
+                                    first[(eip, i)]['pilha'] = [hex(w) for w in ws if 0x401000 <= w < 0x750000][:8]
                         w32(c, 'dr6', 0); w32(c, 'flags', WOW64_CONTEXT_DEBUG)
                         k32.Wow64SetThreadContext(h, c)
                         if not which: cont = DBG_EXCEPTION_NOT_HANDLED

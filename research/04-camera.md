@@ -91,9 +91,13 @@ Isso é o que o PoC da etapa 4 precisa trocar (seguir só o jogador local).
 
 ## A "restrição de distância"
 
-> **Runtime (etapa 3), ver [08-runtime-etapa3.md](08-runtime-etapa3.md):** no hub, toda parada medida
-> foi colisão de cenário (mesmo ponto com P2 em lugares diferentes) e P2 se afastou livre até d ≈ 8.
-> A trava de distância entre P1 e P2 está **REFUTADA no hub**; falta testar numa fase aberta.
+> **Runtime (etapa 3) — ACHADA, ver [08-runtime-etapa3.md](08-runtime-etapa3.md).** A "parede
+> invisível" é **`FUN_00415770`** (CONFIRMADO-RUNTIME): com os dois jogadores humanos, ela testa a
+> posição de cada um contra planos montados a partir da câmera em 85 % do quadro (`FUN_00549a30`,
+> planos em `0x9250F0`) e, se o jogador sai, troca a velocidade-alvo por uma que desliza ao longo da
+> borda e empurra para dentro (`+0x200/+0x208`). É um limite **de tela**, não de distância.
+> Desligá-la na memória (`ret` no início) deixa os dois saírem do quadro. As duas hipóteses abaixo
+> ficam **REFUTADAS**: não é colisão do trilho nem escritor direto da posição.
 
 Busca estática feita (todas sem achar código que segure P2 perto de P1):
 
