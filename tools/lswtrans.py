@@ -294,6 +294,98 @@ def cmd_build(a):
     print("gravado", dst, n, "entradas")
 
 
+# ---- TRC.CSV: mensagens de sistema (salvar/carregar, "Press START", PC_*...) em 8 idiomas; coluna ENGLISH = texto no jogo ----
+TRC_TSV = os.path.join(REPO, "translation", "ptbr", "trc.tsv")
+
+
+def trc_rows(work):
+    import csv, io
+    raw = open(os.path.join(work, "gamedat", "STUFF", "TEXT", "TRC.CSV"), "rb").read().decode("utf-16")
+    return list(csv.reader(io.StringIO(raw)))
+
+
+def cmd_tbatch(a):
+    rows = trc_rows(a.work)
+    items = []
+    for r in rows[1:]:
+        if len(r) >= 2 and r[0] and r[1].strip():
+            items.append({"id": r[0], "en": r[1], "max": int(len(r[1]) * 1.5) + 8})
+    os.makedirs(os.path.join(a.work, "batches"), exist_ok=True)
+    o = {"lote": "trc", "contexto": "Mensagens de SISTEMA do jogo: salvar/carregar/apagar jogo, cartão de memória, "
+         "'Pressione START', erros de PC. O id é o rótulo (prefixos PS2_/PS3_/360_/NGC_ = console, PC_ = PC, GEN_ = geral). "
+         "Mantenha EXATAMENTE os marcadores '¬' (espaço que não quebra linha), %s/%i/%d, [botões] e nomes de produto "
+         "(PlayStation®, Xbox 360, Memory Card, Wii...). 'LEGO® Star Wars™' fica; 'The Complete Saga' = 'A Saga Completa'. "
+         "Tom de interface, claro e curto; 'você' (nunca 'tu').",
+         "itens": items}
+    with open(os.path.join(a.work, "batches", "batch_trc.json"), "w", encoding="utf-8") as f:
+        json.dump(o, f, ensure_ascii=False, indent=1)
+    print(len(items), "mensagens TRC")
+
+
+def cmd_tingest(a):
+    d = json.load(open(os.path.join(a.work, "out", "batch_trc.json"), encoding="utf-8"))
+    if "itens" in d:
+        d = {i["id"]: i["pt"] for i in d["itens"]}
+    os.makedirs(os.path.dirname(TRC_TSV), exist_ok=True)
+    en = {r[0]: r[1] for r in trc_rows(a.work)[1:] if len(r) >= 2 and r[0]}
+    bad = 0
+    with open(TRC_TSV, "w", encoding="utf-8", newline="\n") as f:
+        f.write("# rótulo do TRC.CSV <TAB> texto pt-BR (vale para as colunas ENGLISH e AMERICAN)\n")
+        for k in sorted(d):
+            t = str(d[k]).strip()
+            if codes(t) != codes(en.get(k, "")) or t.count("\u00ac") != en.get(k, "").count("\u00ac"):
+                print("AVISO códigos/¬ diferentes:", k, repr(en.get(k)), "->", repr(t)); bad += 1
+            f.write(f"{k}\t{t}\n")
+    print("trc:", len(d), "avisos:", bad)
+
+
+def cmd_tbuild(a):
+    import csv, io
+    rows = trc_rows(a.work)
+    pt = {}
+    for ln in open(TRC_TSV, encoding="utf-8"):
+        if ln.startswith("#") or not ln.strip():
+            continue
+        k, t = ln.rstrip("\n").split("\t", 1)
+        pt[k] = t
+    out = io.StringIO()
+    w = csv.writer(out, quoting=csv.QUOTE_ALL, lineterminator="\r\n")
+    hdr = rows[0]
+    cols = [i for i, h in enumerate(hdr) if h in ("ENGLISH", "AMERICAN")]
+    n = 0
+    for r in rows:
+        if r and r[0] in pt:
+            for c in cols:
+                if c < len(r):
+                    r[c] = pt[r[0]]
+            n += 1
+        if not any(x for x in r):
+            out.write("," * (len(r) - 1) + "\r\n")
+        else:
+            w.writerow(r)
+    dst = a.out or os.path.join(a.work, "dist", "ptbr", "stuff", "text", "trc.csv")
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with open(dst, "wb") as f:
+        f.write(out.getvalue().encode("utf-16"))
+    print("gravado", dst, n, "mensagens traduzidas")
+
+
+EXE_TSV = os.path.join(REPO, "translation", "ptbr", "exe.tsv")
+
+
+def cmd_ebuild(a):
+    """exe.tsv -> ptbr\\exe_strings.txt (UTF-8, 'VA<TAB>texto'); o DLL lê e troca os ponteiros na memória."""
+    out = [ln.rstrip("\n") for ln in open(EXE_TSV, encoding="utf-8") if ln.strip() and not ln.startswith("#")]
+    for ln in out:
+        va, t = ln.split("\t", 1)
+        int(va, 16)
+    dst = a.out or os.path.join(a.work, "dist", "ptbr", "exe_strings.txt")
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with open(dst, "wb") as f:
+        f.write(("\r\n".join(out) + "\r\n").encode("utf-8"))
+    print("gravado", dst, len(out), "strings do exe")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--work", default=DEF_WORK)
@@ -302,6 +394,14 @@ def main():
     sp.add_parser("rbatches").set_defaults(f=cmd_rbatches)
     sp.add_parser("cbatch").set_defaults(f=cmd_cbatch)
     sp.add_parser("cingest").set_defaults(f=cmd_cingest)
+    p = sp.add_parser("ebuild")
+    p.add_argument("--out")
+    p.set_defaults(f=cmd_ebuild)
+    sp.add_parser("tbatch").set_defaults(f=cmd_tbatch)
+    sp.add_parser("tingest").set_defaults(f=cmd_tingest)
+    p = sp.add_parser("tbuild")
+    p.add_argument("--out")
+    p.set_defaults(f=cmd_tbuild)
     p = sp.add_parser("cbuild")
     p.add_argument("--out")
     p.set_defaults(f=cmd_cbuild)

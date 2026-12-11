@@ -194,7 +194,10 @@ arquivo; prólogo `sub esp,0x104` conferido byte a byte, só roda após `game_id
 `<pasta do jogo>\ptbr\<mesmo caminho>`, o argumento "caminho" é trocado por `ptbr\<caminho>`; esse nome não
 está no `.DAT`, então o motor cai no disco (é o comportamento normal dele para nomes ausentes do pak) e lê o
 arquivo solto. Tudo que a tradução precisa fica em `ptbr\stuff\text\`:
-`english.txt` (texto), `english_credits.txt`, `starwars_font_pc.fnt` e as duas texturas `*.dds` da fonte.
+`english.txt` (texto), `trc.csv` (mensagens de sistema, 8 idiomas em colunas; trocamos ENGLISH/AMERICAN),
+`english_credits.txt`, `starwars_font_pc.fnt` (+ duas texturas `*.dds` da fonte por precaução). Dois ganchos:
+`FUN_004FA3F0` (stream) e `FUN_004FD5D0` (carrega arquivo inteiro, usado pela fonte e pelo TRC). Os 39 textos fixos do exe
+(menu de vídeo/sair) ficam em tabelas de idioma `{id, ponteiro}` em `.data`; a DLL troca só o ponteiro (ver `exe.tsv`).
 
 **Por que assim e não outras opções.**
 - *Trocar o idioma para um "ptbr" inexistente* (apontar `0x802340` para outro nome) exigiria patch de dados e
