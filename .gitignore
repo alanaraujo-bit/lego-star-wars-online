@@ -47,3 +47,4 @@ __pycache__/
 *.pyc
 Thumbs.db
 desktop.ini
+tools/teste/saida.txt
