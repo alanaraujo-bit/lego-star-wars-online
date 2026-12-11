@@ -114,6 +114,23 @@ Decisão do usuário em 2026-12-11: **instalação manual**. Passos e verificaç
 [docs/setup-cheat-engine.md](setup-cheat-engine.md). Não bloqueia a etapa 2 (estática); é necessário a
 partir da etapa 3. Ao instalar, registrar aqui a versão e o caminho.
 
+### Atualização 2026-12-11 — instalador do site recusado
+
+O usuário autorizou o download automático. O link de "Download Cheat Engine 7.7" da página oficial
+(`d26wycat0wzxvu.cloudfront.net/…exe`, servido como `CheatEngine77.exe`, 6 881 488 bytes, SHA-256
+`229a2f860e0b1930129f21b2c472fa379b6deb0793a05982d50248030389da60`) foi baixado e inspecionado **sem ser
+executado**:
+
+- assinatura Authenticode válida, mas de **"Plooto Inc"** (Sectigo EV), não do autor do Cheat Engine;
+- `ProductName`/`FileDescription` escritos com **homóglifos Unicode** (U+1D5AF "𝖯" e U+1D5CD "𝗍" no lugar de
+  "P" e "t"), técnica usada para escapar de detecção por string;
+- é um wrapper Inno Setup de ofertas de terceiros em volta do instalador real.
+
+Conclusão: tratado como fonte não confiável; o arquivo foi apagado e **não foi executado**. Caminhos
+restantes: instalador limpo do Patreon (o usuário baixa), compilar o Cheat Engine a partir do código-fonte
+oficial (github.com/cheat-engine/cheat-engine, Lazarus/Free Pascal), ou seguir sem ele (x32dbg + scanner
+próprio).
+
 ## D-010 — Script de instalação do Frida não executado · ADOTADA · 2026-12-11
 
 O `npm` bloqueou o install script do `frida` (dependência opcional do REA para análise dinâmica). Não é

@@ -4,8 +4,12 @@ Necessário a partir da etapa 3 (validação em runtime). Decisão em `decisoes.
 
 ## Instalação
 
-1. Baixe **somente** de <https://www.cheatengine.org/downloads.php> ("Download Cheat Engine 7.7"), ou pelo
-   link do Patreon indicado na mesma página (instalador sem ofertas). Não use espelhos de terceiros.
+> **Atenção (2026-12-11):** o botão "Download Cheat Engine 7.7" do site entrega um wrapper de ofertas assinado
+> por terceiros ("Plooto Inc") com nome de produto ofuscado por homóglifos — **não use** (detalhes em D-009).
+> Use o instalador limpo do Patreon ou a compilação a partir do código-fonte oficial.
+
+1. Use o link do Patreon indicado em <https://www.cheatengine.org/downloads.php> (instalador sem ofertas). Não
+   use espelhos de terceiros. Confira que a assinatura do instalador é do autor do Cheat Engine, não de terceiros.
 2. Durante a instalação, **recuse todas as ofertas de software extra**: em cada tela de "recomendação",
    escolha *Decline*/*Skip* ou desmarque a caixa antes de avançar.
 3. Pode manter o caminho padrão (`C:\Program Files\Cheat Engine 7.7`).
