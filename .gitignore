@@ -1,0 +1,49 @@
+# --- Nunca versionar arquivos do jogo ---
+*.exe
+*.dll
+*.DAT
+*.dat
+*.OGG
+*.ogg
+*.bik
+*.ico
+*.hashdb
+goggame-*
+unins000.*
+webcache.zip
+Audio/
+Movies/
+
+# --- Projetos/caches de engenharia reversa (contêm bytes do jogo) ---
+*.gpr
+*.rep/
+*.gzf
+*.CT
+*.dd32
+*.dd64
+research/**/dumps/
+research/**/*.bin
+
+# --- Build ---
+build/
+out/
+cmake-build-*/
+.vs/
+*.obj
+*.pdb
+*.ilk
+*.lib
+*.exp
+
+# --- Segredos / configuração local ---
+.env
+*.local.*
+config.local.ini
+*.key
+*.pem
+
+# --- Diversos ---
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
