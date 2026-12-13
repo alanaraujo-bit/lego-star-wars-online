@@ -34,7 +34,7 @@ Sem servidor intermediário, o cliente precisa chegar ao IP:porta do host:
 
 - **Mesma rede**: IP local do host (192.168.x.x). O código de sala já usa esse IP.
 - **Internet**: uma VPN de LAN (Tailscale, ZeroTier, Radmin/Hamachi) é o caminho mais simples. O código de
-  sala prefere o IP da VPN quando existe (Tailscale 100.64/10, Hamachi 25/8). A outra opção é encaminhar a
+  sala prefere o IP da VPN quando existe (Tailscale 100.64/10, Hamachi 25/8, Radmin 26/8). A outra opção é encaminhar a
   porta UDP 7777 no roteador do host e o cliente usar o IP público.
 - **Firewall do Windows**: na primeira vez que o jogo abrir a porta (`bind=0.0.0.0`), o Windows pergunta se
   libera o `LEGOStarWarsSaga.exe`; o host precisa permitir em redes privadas. `bind=127.0.0.1` (só teste no

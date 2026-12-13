@@ -131,8 +131,8 @@ static void addr_str(const struct sockaddr_in *a, char *out, size_t n)
     snprintf(out, n, "%s:%u", ip, ntohs(a->sin_port));
 }
 
-/* IP local mais provável de ser alcançável: VPN de LAN (Tailscale 100.64/10, Hamachi 25/8), rede privada,
- * público; loopback por último. */
+/* IP local mais provável de ser alcançável: VPN de LAN (Tailscale 100.64/10, Hamachi 25/8, Radmin 26/8),
+ * rede privada, público; loopback por último. */
 static uint32_t pick_local_ip(void)
 {
     struct in_addr b; if (inet_pton(AF_INET, g_cfg.net_bind, &b) == 1 && b.s_addr) return ntohl(b.s_addr);
@@ -142,7 +142,7 @@ static uint32_t pick_local_ip(void)
     for (r = res; r; r = r->ai_next) {
         uint32_t ip = ntohl(((struct sockaddr_in *)r->ai_addr)->sin_addr.s_addr);
         int sc = (ip >> 24) == 127 ? 0 :
-                 (ip & 0xFFC00000u) == 0x64400000u || (ip >> 24) == 25 ? 4 :
+                 (ip & 0xFFC00000u) == 0x64400000u || (ip >> 24) == 25 || (ip >> 24) == 26 ? 4 :
                  (ip >> 24) == 10 || (ip >> 16) == 0xC0A8 || (ip & 0xFFF00000u) == 0xAC100000u ? 3 :
                  (ip >> 16) == 0xA9FE ? 1 : 2;
         if (sc > best_sc) { best_sc = sc; best = ip; }
