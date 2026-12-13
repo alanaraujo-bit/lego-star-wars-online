@@ -4,7 +4,7 @@ Este arquivo é a **passagem de bastão** entre sessões de IA. Quem chegar agor
 este documento inteiro antes de mexer em qualquer coisa. Ele diz o que é o projeto, quem é o dono, as regras,
 onde está cada coisa no PC, o que já foi feito, como testar e o que vem a seguir.
 
-Última atualização: **2026-12-11**, commit `b0b8cb7` em diante (`git log` mostra o histórico completo).
+Última atualização: **2026-12-13**, commit `d6166a7` em diante (`git log` mostra o histórico completo).
 
 ---
 
