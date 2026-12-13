@@ -122,6 +122,7 @@ typedef struct {               /* EV_DMG: golpe do P1 de quem manda num inimigo 
 } NetDmg;
 #pragma pack(pop)
 void     net_start(void);
+void     net_begin(int mode, const char *connect_str);     /* inicia/reinicia rede em runtime (0 = off, 1 = host, 2 = client) */
 void     net_status(NetStatus *out);
 void     net_set_local(const NetSnap *s);                  /* thread do jogo */
 int      net_event_send(uint8_t type, const void *data, int len);   /* 0 se fila cheia/desconectado */

@@ -64,7 +64,9 @@ static LARGE_INTEGER g_qpf, g_qp0;
 /* estado só da thread de rede */
 static SOCKET   s_sock = INVALID_SOCKET;
 static struct sockaddr_in s_peer;
-static int      s_has_peer, s_had_peer, s_is_host, s_give_up;
+static int      s_has_peer, s_had_peer, s_is_host, s_give_up, s_wsa_ok;
+static volatile LONG s_stop_req;
+static HANDLE   s_thread;
 static uint32_t s_session, s_last_rx, s_last_hello, s_last_ping, s_retry_at, s_seq;
 static uint8_t  s_sha[32];
 static char     s_peer_name[17], s_peer_addr[24], s_local_ip[16];
@@ -399,8 +401,11 @@ static void send_events(uint32_t now)
 static DWORD WINAPI net_thread(LPVOID unused)
 {
     (void)unused;
-    WSADATA wsa;
-    if (WSAStartup(MAKEWORD(2, 2), &wsa)) { set_state(NET_ERROR, "erro: WSAStartup"); return 0; }
+    if (!s_wsa_ok) {
+        WSADATA wsa;
+        if (WSAStartup(MAKEWORD(2, 2), &wsa)) { set_state(NET_ERROR, "erro: WSAStartup"); return 0; }
+        s_wsa_ok = 1;
+    }
     if (!hash_exe(s_sha)) { set_state(NET_ERROR, "erro: nao consegui ler o exe para o hash"); return 0; }
     LOG("rede: SHA-256 do exe %02X%02X%02X%02X...%02X%02X", s_sha[0], s_sha[1], s_sha[2], s_sha[3], s_sha[30], s_sha[31]);
 
@@ -415,20 +420,25 @@ static DWORD WINAPI net_thread(LPVOID unused)
     me.sin_port = htons(s_is_host ? (u_short)g_cfg.net_port : 0);
     if (bind(s_sock, (struct sockaddr *)&me, sizeof me)) {
         set_state(NET_ERROR, "erro: porta %s:%d ocupada (%d)", g_cfg.net_bind, s_is_host ? g_cfg.net_port : 0, WSAGetLastError());
+        closesocket(s_sock); s_sock = INVALID_SOCKET;
         return 0;
     }
     { struct in_addr a; a.s_addr = htonl(pick_local_ip()); inet_ntop(AF_INET, &a, s_local_ip, sizeof s_local_ip); }
 
     if (s_is_host) listen_text("");
     else {
-        if (!resolve_target()) { set_state(NET_ERROR, "erro: connect=\"%s\" invalido", g_cfg.net_connect); return 0; }
+        if (!resolve_target()) {
+            set_state(NET_ERROR, "erro: connect=\"%s\" invalido", g_cfg.net_connect);
+            closesocket(s_sock); s_sock = INVALID_SOCKET;
+            return 0;
+        }
         s_session = new_session();
         set_state(NET_CONNECTING, "cliente conectando a %s", s_peer_addr);
     }
 
     const uint32_t interval = 1000u / (uint32_t)g_cfg.net_send_hz;
     uint32_t next_snap = net_now_ms();
-    for (;;) {
+    while (!s_stop_req) {
         uint32_t now = net_now_ms();
         for (;;) {
             uint8_t buf[512]; struct sockaddr_in from; int fl = sizeof from;
@@ -469,20 +479,60 @@ static DWORD WINAPI net_thread(LPVOID unused)
         struct timeval tv = {0, 4000};
         select(0, &rs, NULL, NULL, &tv);
     }
+    if (s_sock != INVALID_SOCKET) { closesocket(s_sock); s_sock = INVALID_SOCKET; }
     return 0;
+}
+
+static void net_stop(void)
+{
+    if (s_thread) {
+        s_stop_req = 1;
+        WaitForSingleObject(s_thread, 2000);
+        CloseHandle(s_thread);
+        s_thread = NULL;
+    }
+    ring_clear(); ev_reset();
+    s_has_peer = s_had_peer = s_give_up = 0;
+    s_session = s_last_rx = s_last_hello = s_last_ping = s_retry_at = s_seq = 0;
+    s_peer_name[0] = s_peer_addr[0] = s_local_ip[0] = 0;
+    EnterCriticalSection(&g_cs);
+    g_st.state = NET_OFF;
+    strcpy(g_st.text, "desligada (F8 abre o menu online)");
+    g_st.room[0] = 0; g_st.rtt_ms = 0;
+    g_st.rx = g_st.tx = g_st.reconnects = 0;
+    g_st.ev_tx = g_st.ev_rx = g_st.ev_resent = 0;
+    g_st.ev_pending = g_st.ev_stalled = 0;
+    LeaveCriticalSection(&g_cs);
+}
+
+void net_begin(int mode, const char *connect_str)
+{
+    net_stop();
+    g_cfg.net_mode = mode;
+    if (connect_str) {
+        strncpy(g_cfg.net_connect, connect_str, sizeof g_cfg.net_connect - 1);
+        g_cfg.net_connect[sizeof g_cfg.net_connect - 1] = 0;
+    }
+    if (!mode) { LOG("rede: desligada pelo menu"); return; }
+    s_is_host = mode == 1;
+    s_stop_req = 0;
+    EnterCriticalSection(&g_cs);
+    g_st.state = NET_CONNECTING; strcpy(g_st.text, "iniciando");
+    LeaveCriticalSection(&g_cs);
+    s_thread = CreateThread(NULL, 0, net_thread, NULL, 0, NULL);
+    LOG("rede: modo %s, porta %d, bind %s, connect \"%s\", %d Hz, interp %d ms", s_is_host ? "host" : "cliente",
+        g_cfg.net_port, g_cfg.net_bind, g_cfg.net_connect, g_cfg.net_send_hz, g_cfg.net_interp_ms);
 }
 
 void net_start(void)
 {
     InitializeCriticalSection(&g_cs);
     QueryPerformanceFrequency(&g_qpf); QueryPerformanceCounter(&g_qp0);
-    if (!g_cfg.net_mode) { g_st.state = NET_OFF; strcpy(g_st.text, "desligada ([net] mode no ini)"); return; }
-    s_is_host = g_cfg.net_mode == 1;
-    g_st.state = NET_CONNECTING; strcpy(g_st.text, "iniciando");
-    HANDLE t = CreateThread(NULL, 0, net_thread, NULL, 0, NULL);
-    if (t) CloseHandle(t);
-    LOG("rede: modo %s, porta %d, bind %s, connect \"%s\", %d Hz, interp %d ms", s_is_host ? "host" : "cliente",
-        g_cfg.net_port, g_cfg.net_bind, g_cfg.net_connect, g_cfg.net_send_hz, g_cfg.net_interp_ms);
+    if (!g_cfg.net_mode) {
+        g_st.state = NET_OFF; strcpy(g_st.text, "desligada (F8 abre o menu online)");
+        return;
+    }
+    net_begin(g_cfg.net_mode, NULL);
 }
 
 void net_status(NetStatus *out)

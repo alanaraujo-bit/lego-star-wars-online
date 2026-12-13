@@ -40,12 +40,25 @@ static int patch_ptr(void **slot, void *val, void **old)
 /* ---- overlay ---- */
 #define TEX_W 640
 #define TEX_H 244
-static IDirect3DTexture9     *g_tex;
+#define MENU_W 460
+#define MENU_H 176
+static IDirect3DTexture9     *g_tex, *g_mtex;
 static IDirect3DStateBlock9  *g_sb;
-static HDC g_dc; static HBITMAP g_bmp; static uint32_t *g_bits; static HFONT g_font;
-static DWORD g_last_text, g_fps_t0; static int g_frames, g_fps;
+static HDC g_dc, g_mdc; static HBITMAP g_bmp, g_mbmp; static uint32_t *g_bits, *g_mbits; static HFONT g_font, g_mfont;
+static DWORD g_last_text, g_fps_t0, g_menu_t, g_conn_at; static int g_frames, g_fps;
 static int g_visible = 1, g_key9, g_key10;
-static UINT g_bb_h;   /* altura do back buffer (0 = consultar); zera no Reset */
+static UINT g_bb_w, g_bb_h;   /* tamanho do back buffer (0 = consultar); zera no Reset */
+
+/* ---- menu online in-game (F8) ---- */
+static HWND    g_hwnd;
+static WNDPROC o_WndProc;
+static int     g_menu;          /* 0 = fechado, 1 = principal, 2 = digitar codigo/IP */
+static int     g_copied;        /* 1 = codigo ja copiado para a area de transferencia */
+static int     g_was_conn, g_eat_char;
+static char    g_input[64];
+static char    g_last_room[16];
+static RECT    g_btn[3];        /* areas clicaveis dentro do card do menu */
+static int     g_btn_act[3];    /* acao de cada botao: 1=criar, 2=entrar, 3=sair, 4=copiar, 5=conectar, 6=voltar, 7=fechar */
 
 static void overlay_text(wchar_t *out, size_t cap)
 {
@@ -87,6 +100,133 @@ static void overlay_text(wchar_t *out, size_t cap)
              patch_screen_limit_state() ? L"desligado" : L"original", ns.text, remote);
 }
 
+static void copy_to_clipboard(const char *s)
+{
+    if (!s || !s[0] || !OpenClipboard(g_hwnd)) return;
+    EmptyClipboard();
+    size_t len = strlen(s) + 1;
+    HGLOBAL h = GlobalAlloc(GMEM_MOVEABLE, len);
+    if (h) {
+        void *p = GlobalLock(h);
+        if (p) { memcpy(p, s, len); GlobalUnlock(h); SetClipboardData(CF_TEXT, h); }
+        else GlobalFree(h);
+    }
+    CloseClipboard();
+}
+
+static void paste_from_clipboard(void)
+{
+    if (!OpenClipboard(g_hwnd)) return;
+    HANDLE h = GetClipboardData(CF_TEXT);
+    if (h) {
+        const char *p = (const char *)GlobalLock(h);
+        if (p) {
+            int n = (int)strlen(g_input);
+            for (; *p && n < (int)sizeof(g_input) - 1; p++) {
+                char c = *p;
+                if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                    c == '.' || c == ':' || c == '-') g_input[n++] = c;
+            }
+            g_input[n] = 0;
+            GlobalUnlock(h);
+        }
+    }
+    CloseClipboard();
+}
+
+static void online_start(int mode, const char *connect_str)
+{
+    if (mode) {
+        if (g_cfg.follow_slot < 0) g_cfg.follow_slot = 0;
+        patch_camera(g_cfg.follow_slot);
+        patch_screen_limit(1);
+    } else {
+        puppet_set_remote(0, NULL);
+        patch_camera(-1);
+        patch_screen_limit(0);
+    }
+    g_copied = 0; g_last_room[0] = 0; g_conn_at = 0; g_was_conn = 0;
+    net_begin(mode, connect_str);
+    g_menu_t = 0;
+}
+
+static void menu_action(int act)
+{
+    NetStatus ns; net_status(&ns);
+    if (act == 1) online_start(1, NULL);
+    else if (act == 2) {
+        if (!g_input[0] && g_cfg.net_connect[0]) strncpy(g_input, g_cfg.net_connect, sizeof(g_input) - 1);
+        g_menu = 2;
+    } else if (act == 3) online_start(0, NULL);
+    else if (act == 4 && ns.room[0]) { copy_to_clipboard(ns.room); g_copied = 1; }
+    else if (act == 5 && g_input[0]) { online_start(2, g_input); g_menu = 1; }
+    else if (act == 6) g_menu = 1;
+    else if (act == 7) g_menu = 0;
+    g_menu_t = 0;
+}
+
+static void menu_coords(float *x0, float *y0)
+{
+    UINT w = g_bb_w ? g_bb_w : 1024;
+    *x0 = (float)(((int)w - MENU_W) / 2);
+    *y0 = 16.0f;
+}
+
+static LRESULT CALLBACK h_WndProc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
+{
+    if (msg == WM_KEYDOWN && wp == VK_F8) {
+        g_menu = g_menu ? 0 : 1; g_menu_t = 0;
+        return 0;
+    }
+    if (g_menu == 2) {
+        if (msg == WM_KEYDOWN) {
+            if (wp == VK_ESCAPE) { menu_action(6); return 0; }
+            if (wp == VK_RETURN) { menu_action(5); return 0; }
+            if (wp == VK_BACK) {
+                int n = (int)strlen(g_input);
+                if (n > 0) g_input[n - 1] = 0;
+                g_menu_t = 0; return 0;
+            }
+            if (wp == 'V' && (GetKeyState(VK_CONTROL) & 0x8000)) {
+                paste_from_clipboard(); g_menu_t = 0; return 0;
+            }
+            return 0;
+        }
+        if (msg == WM_KEYUP) return 0;
+        if (msg == WM_CHAR) {
+            if (g_eat_char) { g_eat_char = 0; return 0; }
+            char c = (char)wp;
+            if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                c == '.' || c == ':' || c == '-') {
+                int n = (int)strlen(g_input);
+                if (n < (int)sizeof(g_input) - 1) { g_input[n] = c; g_input[n + 1] = 0; g_menu_t = 0; }
+            }
+            return 0;
+        }
+    } else if (g_menu == 1 && msg == WM_KEYDOWN) {
+        NetStatus ns; net_status(&ns);
+        if ((wp == '1' || wp == VK_NUMPAD1) && ns.state == NET_OFF) { menu_action(1); return 0; }
+        if ((wp == '2' || wp == VK_NUMPAD2) && ns.state == NET_OFF) { g_eat_char = 1; menu_action(2); return 0; }
+        if ((wp == '3' || wp == VK_NUMPAD3) && ns.state != NET_OFF) { menu_action(3); return 0; }
+        if (wp == 'C' && ns.room[0]) { menu_action(4); return 0; }
+    }
+    if (g_menu && msg == WM_LBUTTONDOWN) {
+        float mx0, my0; menu_coords(&mx0, &my0);
+        int x = (int)(short)LOWORD(lp) - (int)mx0, y = (int)(short)HIWORD(lp) - (int)my0;
+        if (x >= 0 && x < MENU_W && y >= 0 && y < MENU_H) {
+            for (int i = 0; i < 3; i++) {
+                if (g_btn_act[i] && x >= g_btn[i].left && x <= g_btn[i].right &&
+                    y >= g_btn[i].top && y <= g_btn[i].bottom) {
+                    menu_action(g_btn_act[i]);
+                    break;
+                }
+            }
+            return 0;
+        }
+    }
+    return CallWindowProcW(o_WndProc, hw, msg, wp, lp);
+}
+
 static int gdi_init(void)
 {
     BITMAPINFO bi = {0};
@@ -99,6 +239,16 @@ static int gdi_init(void)
     if (!g_dc || !g_bmp) return 0;
     SelectObject(g_dc, g_bmp); SelectObject(g_dc, g_font);
     SetBkMode(g_dc, TRANSPARENT); SetTextColor(g_dc, RGB(255, 255, 255));
+
+    bi.bmiHeader.biWidth = MENU_W; bi.bmiHeader.biHeight = -MENU_H;
+    g_mdc = CreateCompatibleDC(NULL);
+    g_mbmp = CreateDIBSection(g_mdc, &bi, DIB_RGB_COLORS, (void **)&g_mbits, NULL, 0);
+    g_mfont = CreateFontW(-16, 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, NONANTIALIASED_QUALITY,
+                          FF_SWISS, L"Segoe UI");
+    if (g_mdc && g_mbmp) {
+        SelectObject(g_mdc, g_mbmp); SelectObject(g_mdc, g_mfont);
+        SetBkMode(g_mdc, TRANSPARENT); SetTextColor(g_mdc, RGB(255, 255, 255));
+    }
     return 1;
 }
 
@@ -121,13 +271,113 @@ static void overlay_update(void)
     IDirect3DTexture9_UnlockRect(g_tex, 0);
 }
 
+static void menu_draw_btn(int idx, int x, int y, int w, int h, const wchar_t *label, int act, uint32_t bg)
+{
+    g_btn[idx].left = x; g_btn[idx].top = y; g_btn[idx].right = x + w; g_btn[idx].bottom = y + h;
+    g_btn_act[idx] = act;
+    for (int py = y; py < y + h && py < MENU_H; py++)
+        for (int px = x; px < x + w && px < MENU_W; px++)
+            g_mbits[py * MENU_W + px] = (py == y || py == y + h - 1 || px == x || px == x + w - 1) ? 0xFF4B8BE8u : bg;
+    RECT r = {x + 8, y, x + w - 8, y + h};
+    DrawTextW(g_mdc, label, -1, &r, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+}
+
+static void menu_update(void)
+{
+    if (!g_mdc || !g_mbits || !g_mtex) return;
+    NetStatus ns; net_status(&ns);
+    if (ns.room[0] && strcmp(ns.room, g_last_room) != 0) {
+        strcpy(g_last_room, ns.room);
+        copy_to_clipboard(ns.room);
+        g_copied = 1;
+    }
+    memset(g_btn_act, 0, sizeof g_btn_act);
+    for (int i = 0; i < MENU_W * MENU_H; i++) g_mbits[i] = 0xE2101824u;
+    for (int x = 0; x < MENU_W; x++) { g_mbits[x] = 0xFF3A7BD5u; g_mbits[(MENU_H - 1) * MENU_W + x] = 0xFF3A7BD5u; }
+    for (int y = 0; y < MENU_H; y++) { g_mbits[y * MENU_W] = 0xFF3A7BD5u; g_mbits[y * MENU_W + MENU_W - 1] = 0xFF3A7BD5u; }
+
+    /* desenha texto primeiro no buffer zerado? nao: GDI escreve pixels nao-pretos com alpha 0, entao marcamos depois */
+    wchar_t hdr[96], sub[128] = L"";
+    swprintf(hdr, 96, L"LSW Online %hs  (F8 abre/fecha)", MOD_VERSION);
+    RECT rh = {14, 10, MENU_W - 14, 34};
+    /* truque: pinta GDI em g_bits? Nao, GDI preserva RGB onde escreve; vamos usar fundo escuro e corrigir alpha */
+    DrawTextW(g_mdc, hdr, -1, &rh, DT_LEFT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX);
+
+    if (g_menu == 2) {
+        swprintf(sub, 128, L"Digite ou cole (Ctrl+V) o codigo da sala ou IP:");
+        RECT rs = {14, 42, MENU_W - 14, 66};
+        DrawTextW(g_mdc, sub, -1, &rs, DT_LEFT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX);
+
+        wchar_t box[80]; swprintf(box, 80, L" %hs_", g_input);
+        for (int py = 72; py < 104; py++)
+            for (int px = 14; px < MENU_W - 14; px++)
+                g_mbits[py * MENU_W + px] = (py == 72 || py == 103 || px == 14 || px == MENU_W - 15) ? 0xFF6BA6FFu : 0xFF0A0E16u;
+        RECT rb = {20, 72, MENU_W - 20, 104};
+        DrawTextW(g_mdc, box, -1, &rb, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+
+        menu_draw_btn(0, 14, 122, 208, 38, L"[Enter] Conectar", 5, 0xFF1E5631u);
+        menu_draw_btn(1, 238, 122, 208, 38, L"[Esc] Voltar", 6, 0xFF333B48u);
+    } else if (ns.state == NET_OFF) {
+        swprintf(sub, 128, L"Escolha como jogar online (clique ou aperte a tecla):");
+        RECT rs = {14, 42, MENU_W - 14, 66};
+        DrawTextW(g_mdc, sub, -1, &rs, DT_LEFT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX);
+        menu_draw_btn(0, 14, 74, 208, 42, L"[1] Criar Sala (Host)", 1, 0xFF1C4E80u);
+        menu_draw_btn(1, 238, 74, 208, 42, L"[2] Entrar em Sala", 2, 0xFF1E5631u);
+        menu_draw_btn(2, 14, 126, MENU_W - 28, 34, L"[F8] Fechar menu (jogar offline)", 7, 0xFF2B323Eu);
+    } else {
+        if (ns.room[0]) {
+            swprintf(sub, 128, L"Sala criada! Codigo: %hs%ls", ns.room, g_copied ? L"  (copiado!)" : L"");
+        } else {
+            swprintf(sub, 128, L"%hs", ns.text);
+        }
+        RECT rs = {14, 42, MENU_W - 14, 88};
+        DrawTextW(g_mdc, sub, -1, &rs, DT_LEFT | DT_TOP | DT_WORDBREAK | DT_NOPREFIX);
+
+        if (ns.room[0]) {
+            menu_draw_btn(0, 14, 96, 140, 38, L"[C] Copiar", 4, 0xFF1C4E80u);
+            menu_draw_btn(1, 164, 96, 140, 38, L"[3] Sair", 3, 0xFF6B2424u);
+            menu_draw_btn(2, 314, 96, 132, 38, L"[F8] Fechar", 7, 0xFF2B323Eu);
+        } else {
+            menu_draw_btn(0, 14, 108, 208, 40, L"[3] Desconectar", 3, 0xFF6B2424u);
+            menu_draw_btn(1, 238, 108, 208, 40, L"[F8] Fechar menu", 7, 0xFF2B323Eu);
+        }
+    }
+    GdiFlush();
+    D3DLOCKED_RECT lr;
+    if (FAILED(IDirect3DTexture9_LockRect(g_mtex, 0, &lr, NULL, 0))) return;
+    for (int y = 0; y < MENU_H; y++) {
+        uint32_t *dst = (uint32_t *)((uint8_t *)lr.pBits + y * lr.Pitch), *src = g_mbits + y * MENU_W;
+        for (int x = 0; x < MENU_W; x++) {
+            uint32_t p = src[x];
+            if ((p >> 24) == 0) p |= 0xFF000000u;   /* GDI zera o byte alfa onde desenhou texto */
+            dst[x] = p;
+        }
+    }
+    IDirect3DTexture9_UnlockRect(g_mtex, 0);
+}
+
+static void draw_quad(IDirect3DDevice9 *dev, IDirect3DTexture9 *tex, float x0, float y0, float w, float h)
+{
+    struct { float x, y, z, rhw, u, v; } q[4] = {
+        {x0,     y0,     0, 1, 0, 0},
+        {x0 + w, y0,     0, 1, 1, 0},
+        {x0,     y0 + h, 0, 1, 0, 1},
+        {x0 + w, y0 + h, 0, 1, 1, 1},
+    };
+    IDirect3DDevice9_SetTexture(dev, 0, (IDirect3DBaseTexture9 *)tex);
+    IDirect3DDevice9_DrawPrimitiveUP(dev, D3DPT_TRIANGLESTRIP, 2, q, sizeof q[0]);
+}
+
 static void overlay_draw(IDirect3DDevice9 *dev)
 {
     if (!g_dc && !gdi_init()) return;
-    if (!g_tex && FAILED(IDirect3DDevice9_CreateTexture(dev, TEX_W, TEX_H, 1, 0, D3DFMT_A8R8G8B8,
-                                                        D3DPOOL_MANAGED, &g_tex, NULL))) return;
+    if (g_visible && !g_tex && FAILED(IDirect3DDevice9_CreateTexture(dev, TEX_W, TEX_H, 1, 0, D3DFMT_A8R8G8B8,
+                                                                     D3DPOOL_MANAGED, &g_tex, NULL))) return;
+    if (g_menu && !g_mtex && FAILED(IDirect3DDevice9_CreateTexture(dev, MENU_W, MENU_H, 1, 0, D3DFMT_A8R8G8B8,
+                                                                   D3DPOOL_MANAGED, &g_mtex, NULL))) return;
     DWORD now = GetTickCount();
-    if (now - g_last_text > 250) { overlay_update(); g_last_text = now; }
+    if (g_visible && now - g_last_text > 250) { overlay_update(); g_last_text = now; }
+    if (g_menu && now - g_menu_t > 200) { menu_update(); g_menu_t = now; }
 
     if (!g_sb) { if (FAILED(IDirect3DDevice9_CreateStateBlock(dev, D3DSBT_ALL, &g_sb))) return; }
     else IDirect3DStateBlock9_Capture(g_sb);
@@ -135,24 +385,15 @@ static void overlay_draw(IDirect3DDevice9 *dev)
     if (!g_bb_h) {
         IDirect3DSurface9 *bb; D3DSURFACE_DESC d;
         if (SUCCEEDED(IDirect3DDevice9_GetBackBuffer(dev, 0, 0, D3DBACKBUFFER_TYPE_MONO, &bb))) {
-            if (SUCCEEDED(IDirect3DSurface9_GetDesc(bb, &d))) g_bb_h = d.Height;
+            if (SUCCEEDED(IDirect3DSurface9_GetDesc(bb, &d))) { g_bb_w = d.Width; g_bb_h = d.Height; }
             IDirect3DSurface9_Release(bb);
         }
-        if (!g_bb_h) g_bb_h = TEX_H + 16;
+        if (!g_bb_h) { g_bb_w = 1024; g_bb_h = TEX_H + 16; }
     }
-    /* canto inferior esquerdo: o HUD do jogo ocupa os cantos de cima */
-    float x0 = 8.0f - 0.5f, y0 = (float)g_bb_h - TEX_H - 8.0f - 0.5f;
-    struct { float x, y, z, rhw, u, v; } q[4] = {
-        {x0,         y0,         0, 1, 0, 0},
-        {x0 + TEX_W, y0,         0, 1, 1, 0},
-        {x0,         y0 + TEX_H, 0, 1, 0, 1},
-        {x0 + TEX_W, y0 + TEX_H, 0, 1, 1, 1},
-    };
     if (SUCCEEDED(IDirect3DDevice9_BeginScene(dev))) {
         IDirect3DDevice9_SetVertexShader(dev, NULL);
         IDirect3DDevice9_SetPixelShader(dev, NULL);
         IDirect3DDevice9_SetFVF(dev, D3DFVF_XYZRHW | D3DFVF_TEX1);
-        IDirect3DDevice9_SetTexture(dev, 0, (IDirect3DBaseTexture9 *)g_tex);
         IDirect3DDevice9_SetTexture(dev, 1, NULL);
         IDirect3DDevice9_SetRenderState(dev, D3DRS_ZENABLE, FALSE);
         IDirect3DDevice9_SetRenderState(dev, D3DRS_ZWRITEENABLE, FALSE);
@@ -174,7 +415,12 @@ static void overlay_draw(IDirect3DDevice9 *dev)
         IDirect3DDevice9_SetTextureStageState(dev, 1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
         IDirect3DDevice9_SetSamplerState(dev, 0, D3DSAMP_MINFILTER, D3DTEXF_POINT);
         IDirect3DDevice9_SetSamplerState(dev, 0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
-        IDirect3DDevice9_DrawPrimitiveUP(dev, D3DPT_TRIANGLESTRIP, 2, q, sizeof q[0]);
+        if (g_visible && g_tex)
+            draw_quad(dev, g_tex, 8.0f - 0.5f, (float)g_bb_h - TEX_H - 8.0f - 0.5f, TEX_W, TEX_H);
+        if (g_menu && g_mtex) {
+            float mx0, my0; menu_coords(&mx0, &my0);
+            draw_quad(dev, g_mtex, mx0 - 0.5f, my0 - 0.5f, MENU_W, MENU_H);
+        }
         IDirect3DDevice9_EndScene(dev);
     }
     IDirect3DStateBlock9_Apply(g_sb);
@@ -209,7 +455,13 @@ static HRESULT STDMETHODCALLTYPE h_Present(IDirect3DDevice9 *dev, const RECT *a,
             patch_screen_limit(on);
         }
     }
-    if (g_visible) overlay_draw(dev);
+    {
+        NetStatus ns; net_status(&ns);
+        if (ns.state == NET_CONNECTED && !g_was_conn) { g_was_conn = 1; g_conn_at = now; }
+        else if (ns.state != NET_CONNECTED) { g_was_conn = 0; g_conn_at = 0; }
+        if (g_menu == 1 && g_was_conn && g_conn_at && now - g_conn_at > 2000) { g_menu = 0; g_conn_at = 0; }
+    }
+    if (g_visible || g_menu) overlay_draw(dev);
     return o_Present(dev, a, b, w, r);
 }
 
@@ -237,7 +489,7 @@ static HRESULT STDMETHODCALLTYPE h_Reset(IDirect3DDevice9 *dev, D3DPRESENT_PARAM
 {
     force_windowed(NULL, pp);
     if (g_sb) { IDirect3DStateBlock9_Release(g_sb); g_sb = NULL; }
-    g_bb_h = 0;
+    g_bb_w = 0; g_bb_h = 0;
     HRESULT hr = o_Reset(dev, pp);
     LOG("Reset: %08lx (janela=%d %ux%u)", hr, pp ? pp->Windowed : -1, pp ? pp->BackBufferWidth : 0,
         pp ? pp->BackBufferHeight : 0);
@@ -255,7 +507,13 @@ static HRESULT STDMETHODCALLTYPE h_CreateDevice(IDirect3D9 *d3d, UINT ad, D3DDEV
         /* recurso MANAGED e state block pertencem ao dispositivo antigo: descarta */
         if (g_sb) { g_sb = NULL; }
         if (g_tex) { g_tex = NULL; }
-        g_bb_h = 0;
+        if (g_mtex) { g_mtex = NULL; }
+        g_bb_w = 0; g_bb_h = 0;
+        HWND hw = w ? w : (pp ? pp->hDeviceWindow : NULL);
+        if (hw && hw != g_hwnd) {
+            g_hwnd = hw;
+            o_WndProc = (WNDPROC)SetWindowLongPtrW(hw, GWLP_WNDPROC, (LONG_PTR)h_WndProc);
+        }
         void **vt = *(void ***)*out;
         if (vt[17] != (void *)h_Present) {
             patch_ptr(&vt[16], (void *)h_Reset, (void **)&o_Reset);
@@ -280,6 +538,7 @@ static IDirect3D9 *WINAPI h_Create9(UINT sdk)
 int d3d9hook_install(void)
 {
     g_visible = g_cfg.overlay;
+    if (!g_cfg.net_mode) g_menu = 1;   /* offline ao abrir: mostra Criar/Entrar em Sala */
     uint8_t *base = (uint8_t *)GetModuleHandleW(NULL);
     IMAGE_NT_HEADERS32 *nt = (IMAGE_NT_HEADERS32 *)(base + ((IMAGE_DOS_HEADER *)base)->e_lfanew);
     IMAGE_DATA_DIRECTORY *dd = &nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
