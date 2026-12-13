@@ -5,7 +5,17 @@ O par de teste `tools/netpeer.py` fala o mesmo protocolo sem o jogo.
 
 ## Como jogar a dois
 
-Cada um tem o jogo GOG com o mod instalado (`tools/install-mod.ps1`, ou pelo pacote gerado com `tools/pacote.ps1` — ver também o roteiro em `docs/teste-dois-pcs.md`). No `lsw-online.ini`:
+Cada um tem o jogo GOG com o mod instalado (`tools/install-mod.ps1`, ou pelo pacote gerado com `tools/pacote.ps1` — ver também o roteiro em `docs/teste-dois-pcs.md`).
+
+### Pelo menu dentro do jogo (padrão)
+
+Com `mode=off` no `lsw-online.ini` (padrão de fábrica), ao abrir o jogo aparece o menu **LSW Online** no topo da tela (**F8** abre/fecha a qualquer momento):
+
+1. **Host**: clica em `[1] Criar Sala (Host)` (ou aperta `1`). O código da sala (`XXXXX-XXXXX`) aparece na tela e é copiado automaticamente para a área de transferência (`Ctrl+V`).
+2. **Cliente**: clica em `[2] Entrar em Sala` (ou aperta `2`), cola o código ou IP (`Ctrl+V`) e aperta `Enter`.
+3. O menu fecha sozinho 2 s após conectar. Para sair da sala ou desconectar, aperte **F8** e escolha `[3] Sair`.
+
+### Pelo `lsw-online.ini` (opcional / testes automatizados)
 
 | Quem | `[net]` |
 |---|---|
@@ -14,11 +24,9 @@ Cada um tem o jogo GOG com o mod instalado (`tools/install-mod.ps1`, ou pelo pac
 
 1. O host abre o jogo. O overlay (F9) mostra `host aguardando, sala XXXXX-XXXXX (ip:porta)`.
 2. O cliente abre o jogo e conecta sozinho; tenta de novo a cada 0,5 s enquanto o host não responde.
-3. Os dois entram na mesma fase e apertam **F2** para criar o P2 local. O P2 de cada PC passa a ser o boneco do
-   outro jogador. Cada um controla o próprio P1 (WASD ou controle 1), com a câmera seguindo só o P1.
+3. Os dois entram na mesma fase (o cliente segue a fase do host sozinho) e o P2 entra automaticamente. Cada um controla o próprio P1 (WASD ou controle 1), com a câmera seguindo só o P1.
 
-Com `mode=host` ou `client` o mod liga sozinho o PoC da câmera (câmera no P1, sem a "parede invisível",
-research/09). O ini de fábrica vem com `mode=off`.
+Com `mode=host` ou `client` (ou ao criar/entrar pelo menu), o mod liga sozinho o PoC da câmera (câmera no P1, sem a "parede invisível", research/09).
 
 ### Alcançar o host
 

@@ -5,9 +5,10 @@ Roteiro rápido para testar o mod entre dois computadores reais (host + cliente)
 ## 1. Preparação
 
 1. Gere o pacote: `powershell -ExecutionPolicy Bypass -File tools\pacote.ps1` → cria `build\lsw-online-<versao>.zip`.
-2. **PC do amigo**: extrai o `.zip` e executa `INSTALAR.bat` (escolhe Cliente ou Host).
-3. **Seu PC**: se for testar na cópia de trabalho (`C:\Games\LEGO Star Wars - work`), ajuste `lsw-online.ini` (`mode=host` ou `client`, `bind=0.0.0.0`). **Nunca** instale na instalação original (`C:\Games\LEGO Star Wars`).
-4. Se estiverem em redes diferentes, conectem ambos numa VPN de LAN (Tailscale, ZeroTier ou Radmin) e liberem `LEGOStarWarsSaga.exe` no Firewall do Windows na primeira abertura do host.
+2. **PC do amigo**: extrai o `.zip` e executa `INSTALAR.bat` (só copia a DLL e o ini para a pasta do jogo).
+3. **Seu PC**: instale na cópia de trabalho (`powershell -ExecutionPolicy Bypass -File tools\install-mod.ps1`), deixando `mode=off` e `bind=0.0.0.0` no `lsw-online.ini`. **Nunca** instale na instalação original (`C:\Games\LEGO Star Wars`).
+4. Se estiverem em redes diferentes, conectem ambos numa VPN de LAN (Tailscale, ZeroTier ou Radmin).
+5. **No jogo**: o menu **LSW Online** abre no topo da tela (**F8** abre/fecha). Um escolhe `[1] Criar Sala` (o código já vai para a área de transferência) e o outro escolhe `[2] Entrar em Sala`, cola (`Ctrl+V`) e aperta `Enter`. Na primeira vez que o host criar sala, permita `LEGOStarWarsSaga.exe` no Firewall do Windows.
 
 ## 2. Roteiro de verificação
 

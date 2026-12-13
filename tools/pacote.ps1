@@ -86,40 +86,16 @@ if ((Test-Path $dstDll) -and -not (Test-ModDll $dstDll)) {
     throw "Ja existe um dinput8.dll de terceiros em $dir; nao sobrescrevi."
 }
 
-Write-Host ""
-Write-Host "Qual sera o seu papel?"
-Write-Host "  1 - Host (abre a sala)"
-Write-Host "  2 - Cliente (entra na sala do host)"
-$papel = Read-Host "Escolha [1 ou 2]"
-$mode = if ($papel -eq "1") { "host" } elseif ($papel -eq "2") { "client" } else { throw "Opcao invalida: $papel" }
-
-$connect = ""
-if ($mode -eq "client") {
-    $connect = (Read-Host "Digite o IP do host (ex.: 100.x.x.x) ou o codigo de sala (ex.: 60N00-0A7K1)").Trim()
-    if ([string]::IsNullOrWhiteSpace($connect)) { throw "O cliente precisa do IP ou codigo de sala do host." }
-}
-
-$name = (Read-Host "Seu nome no jogo (ate 15 letras, Enter = jogador)").Trim()
-if ([string]::IsNullOrWhiteSpace($name)) { $name = "jogador" }
-if ($name.Length -gt 15) { $name = $name.Substring(0, 15) }
-
 Copy-Item (Join-Path $here "dinput8.dll") $dstDll -Force
-
 $iniDst = Join-Path $dir "lsw-online.ini"
-$iniTxt = Get-Content (Join-Path $here "lsw-online.ini") -Raw
-$iniTxt = $iniTxt -replace '(?m)^mode=.*$', "mode=$mode"
-$iniTxt = $iniTxt -replace '(?m)^connect=.*$', "connect=$connect"
-$iniTxt = $iniTxt -replace '(?m)^name=.*$', "name=$name"
-$iniTxt = $iniTxt -replace '(?m)^bind=.*$', "bind=0.0.0.0"
-Set-Content -Path $iniDst -Value $iniTxt -Encoding ASCII
+if (-not (Test-Path $iniDst)) {
+    Copy-Item (Join-Path $here "lsw-online.ini") $iniDst
+}
 
 Write-Host ""
 Write-Host "Instalado com sucesso em: $dir" -ForegroundColor Green
-Write-Host "  mode=$mode  name=$name  connect=$connect"
-Write-Host "Abra o jogo normalmente (LEGOStarWarsSaga.exe). F9 mostra/esconde o overlay."
-if ($mode -eq "host") {
-    Write-Host "Dica: se o Windows pedir permissao de Firewall para LEGOStarWarsSaga.exe, permita em redes privadas." -ForegroundColor Yellow
-}
+Write-Host "Agora abra o jogo (LEGOStarWarsSaga.exe) e escolha [1] Criar Sala ou [2] Entrar em Sala no menu da tela!"
+Write-Host "F8 abre/fecha o menu online  |  F9 esconde/mostra o painel tecnico." -ForegroundColor Yellow
 '@ | Set-Content -Path (Join-Path $stage "configurar-e-instalar.ps1") -Encoding UTF8
 
 @'
@@ -128,20 +104,18 @@ LSW Online — Teste em 2 PCs
 
 1. INSTALAR
    Extraia este zip em qualquer pasta e clique duas vezes em INSTALAR.bat.
-   - Um jogador escolhe 1 (Host).
-   - O outro escolhe 2 (Cliente) e informa o IP do host (ex.: Tailscale/Radmin/LAN)
-     ou o codigo de sala (XXXXX-XXXXX) que aparece no overlay do host.
+   Ele copia a DLL do mod para a pasta do seu jogo (apenas na primeira vez).
 
-2. REDE (SE ESTIVEREM EM CASAS DIFERENTES)
+2. JOGAR ONLINE (TUDO PELO MENU DO JOGO)
+   - Abra o jogo normalmente. O menu "LSW Online" aparece no topo da tela (F8 abre/fecha).
+   - Quem vai hospedar clica em [1] Criar Sala: o codigo da sala (XXXXX-XXXXX) e
+     copiado automaticamente para voce mandar para o amigo.
+   - Quem vai entrar clica em [2] Entrar em Sala, cola o codigo (Ctrl+V) e aperta Enter.
+   - Entrem no save (ou Novo Jogo): o cliente segue o host e o boneco do amigo entra sozinho.
+
+3. REDE (SE ESTIVEREM EM CASAS DIFERENTES)
    O jeito mais facil e usar uma VPN de LAN como Tailscale, ZeroTier ou Radmin VPN.
-   Na primeira vez que o host abrir o jogo, permita LEGOStarWarsSaga.exe no Firewall do Windows.
-
-3. NO JOGO
-   - O host abre o jogo e entra no save (ou Novo Jogo).
-   - Quando o cliente conectar e entrar no save, ele segue automaticamente para a fase do host.
-   - O P2 (boneco do amigo) entra sozinho na fase.
-   - Cada jogador controla o proprio P1 com a propria camera.
-   - F9 mostra/esconde o overlay de depuracao.
+   Na primeira vez que o host criar uma sala, permita LEGOStarWarsSaga.exe no Firewall do Windows.
 
 4. SE ALGO DER ERRADO
    Feche o jogo e envie o arquivo lsw-online.log (que fica na pasta do jogo) dos dois PCs.
