@@ -4,7 +4,7 @@ Este arquivo é a **passagem de bastão** entre sessões de IA. Quem chegar agor
 este documento inteiro antes de mexer em qualquer coisa. Ele diz o que é o projeto, quem é o dono, as regras,
 onde está cada coisa no PC, o que já foi feito, como testar e o que vem a seguir.
 
-Última atualização: **2026-12-13**, commit `d6166a7` em diante (`git log` mostra o histórico completo).
+Última atualização: **2026-12-13** (sessão atual: aviso de evento sem ACK e pacote para teste em 2 PCs).
 
 ---
 
@@ -99,16 +99,15 @@ Roadmap de 8 etapas (`ROADMAP.md`): **1 a 6 prontas, 7 em andamento, 8 a fazer.*
 - **Golpes em inimigos**: quem bate manda. Cada golpe do P1 que tira vida vira `EV_DMG`, e o outro PC aplica no
   inimigo de mesmo `char_id` mais perto (até 3 u). Os golpes do boneco nos inimigos locais são ignorados.
 - **Pausa junta**: bit `SNAP_PAUSED`. A pausa do outro abre o menu de pausa aqui e fecha junto.
+- **Diagnóstico de eventos + pacote para 2 PCs**: `net.c` registra no log e marca `SEM ACK` no overlay (`d3d9hook.c`) se um evento pendente passar de 5 s sem confirmação (`id`, `tipo`, `fila`, `rx_expect`, `sessao`). Criados `tools/pacote.ps1` (gera `build/lsw-online-0.4.0.zip` com `INSTALAR.bat` interativo para o amigo) e `docs/teste-dois-pcs.md` (checklist). Testado contra `netpeer.py` em `Negotiations_a` (reconexão durante carga, P2 automático, cliente cedendo personagem, `eventos 3/0 (+0)`).
 - Últimos commits: `a36a500` troca entre jogadores · `aeb26b0` inimigos + pausa · `0d7f0bc` veículos ·
   `d895368` aviso de evento fora de ordem no netpeer · `b0b8cb7` README público.
 
 ## 6. Próximos passos (em ordem sugerida)
 
-1. **Eventos que pararam de chegar (investigar).** Numa sessão de teste, depois que o netpeer reiniciou e houve
-   troca de fase (Hoth → Negotiations), o mod enviou eventos que o netpeer nunca aceitou (overlay
-   `eventos 63/0 (+15)`, netpeer `eventos 0/1`). Não se repetiu em dois testes seguidos. O netpeer agora imprime
-   `evento fora de ordem: id X, esperado Y`. Se reaparecer, compare os ids. Ideia: um aviso no mod quando o evento
-   pendente mais antigo passar de ~5 s sem confirmação. Código: `net.c` (`ev_reset`, `send_events`, `PK_ACK`).
+1. **Teste real em dois PCs (Etapa 8 — prioridade imediata)**: o dono já combinou com um amigo para testar.
+   Usar `build/lsw-online-0.4.0.zip` (`tools/pacote.ps1`) no PC do amigo e `docs/teste-dois-pcs.md` como roteiro.
+   Se algo falhar ou aparecer `SEM ACK`, coletar o `lsw-online.log` dos dois PCs.
 2. **Contador de peças do P2**: o HUD do P2 mostra as peças que o boneco pegou no PC local. O certo é mostrar o
    total real do outro jogador, mandando o contador no snapshot. Endereço do contador ainda não achado: com o jogo
    aberto, o P1 pegou 10 peças em `Negotiations_a`. Dá para achar escaneando a memória pelo valor.
@@ -117,9 +116,7 @@ Roadmap de 8 etapas (`ROADMAP.md`): **1 a 6 prontas, 7 em andamento, 8 a fazer.*
 4. **Mundo controlado pelo host**: hoje cada PC roda a IA dos próprios inimigos (podem divergir), objetos, portas e
    peças. Só o dano em inimigos é sincronizado. Próximo nível: host manda posição e estado dos inimigos, cliente
    reconcilia.
-5. **Etapa 8**: teste com **dois PCs de verdade** (precisa do dono e de um amigo), checklist de desync, instalador
-   simples (um `.zip` com a DLL e o ini, mais um script que pergunta host ou cliente e o IP), guia de uso.
-6. Pendências da tradução (depois do online): conferir créditos, abertura de fase, dicas de carregamento,
+5. Pendências da tradução (depois do online): conferir créditos, abertura de fase, dicas de carregamento,
    `Â/Ê/Ô/Õ`, texto cabendo nas caixas, texturas com texto.
 
 ## 7. Como testar (fluxo que funciona)

@@ -5,7 +5,7 @@ O par de teste `tools/netpeer.py` fala o mesmo protocolo sem o jogo.
 
 ## Como jogar a dois
 
-Cada um tem o jogo GOG com o mod instalado (`tools/install-mod.ps1`). No `lsw-online.ini`:
+Cada um tem o jogo GOG com o mod instalado (`tools/install-mod.ps1`, ou pelo pacote gerado com `tools/pacote.ps1` — ver também o roteiro em `docs/teste-dois-pcs.md`). No `lsw-online.ini`:
 
 | Quem | `[net]` |
 |---|---|
@@ -73,7 +73,8 @@ Para o que não pode se perder (avisos agora; dano, coletáveis e objetos depois
 cumulativo: cada evento tem um id de 16 bits; o remetente reenvia todos os pendentes, do mais antigo em
 diante, a cada `max(60 ms, 1,5 × RTT + 20 ms)` ou logo que entra um novo; o destinatário entrega só o id
 esperado, em ordem, e responde ACK com o próximo que quer. Fila de 64 eventos de até 200 bytes por lado;
-tudo recomeça (ids em 1) a cada sessão. Tipos:
+tudo recomeça (ids em 1) a cada sessão. Se o evento pendente mais antigo passar de 5 s sem confirmação, o mod
+registra um aviso no log (com id, tipo, fila, `rx_expect` e sessão) e mostra `SEM ACK` no overlay. Tipos:
 
 | Tipo | Dados | Uso |
 |---|---|---|
