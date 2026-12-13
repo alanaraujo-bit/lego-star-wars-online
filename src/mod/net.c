@@ -44,7 +44,7 @@ typedef struct { PkHdr h; uint16_t next; } PkAck;          /* 14: próximo id es
 #define EVQ           64
 #define EV_RESEND_MS  60
 #define EV_PKT_MAX    480
-typedef struct { uint16_t id; uint8_t type, len; uint8_t data[NET_EV_MAX]; } Ev;
+typedef struct { uint16_t id; uint8_t type, len, warned, rsv[3]; uint32_t queued_ms; uint8_t data[NET_EV_MAX]; } Ev;
 static Ev       g_out[EVQ];  static int g_out_n;  static uint16_t g_out_id = 1;   /* sob g_cs */
 static Ev       g_in[EVQ];   static int g_in_n, g_in_head;                        /* sob g_cs */
 static uint16_t s_rx_expect = 1;
@@ -170,8 +170,9 @@ static void ev_reset(void)          /* nova sessão: ids recomeçam, pendentes v
 {
     EnterCriticalSection(&g_cs);
     g_out_n = 0; g_out_id = 1; g_in_n = 0; g_in_head = 0;
+    g_st.ev_pending = 0; g_st.ev_stalled = 0; s_ev_dirty = 0;
     LeaveCriticalSection(&g_cs);
-    s_rx_expect = 1; s_ev_dirty = 0;
+    s_rx_expect = 1;
 }
 
 static void hdr(PkHdr *h, int type)
@@ -316,6 +317,8 @@ static void on_packet(const uint8_t *b, int n, const struct sockaddr_in *from, u
         int k = 0;
         while (k < g_out_n && (int16_t)(g_out[k].id - next) < 0) k++;   /* ids < next estão confirmados */
         if (k) { memmove(g_out, g_out + k, (size_t)(g_out_n - k) * sizeof(Ev)); g_out_n -= k; }
+        g_st.ev_pending = (uint16_t)g_out_n;
+        g_st.ev_stalled = (g_out_n && now - g_out[0].queued_ms >= 5000) ? 1 : 0;
         LeaveCriticalSection(&g_cs);
         break;
     }
@@ -370,7 +373,22 @@ static void send_events(uint32_t now)
     }
     for (int k = 0; k < cnt; k++) g_out[k].type |= 0x80;          /* marca "já enviado" (bit alto, só local) */
     g_st.ev_resent += (uint32_t)resent;
+    g_st.ev_pending = (uint16_t)g_out_n;
+    int warn_id = -1; uint8_t warn_type = 0; uint32_t warn_age = 0; int warn_n = g_out_n;
+    if (g_out_n && (int32_t)(now - g_out[0].queued_ms) >= 5000) {
+        g_st.ev_stalled = 1;
+        if (!g_out[0].warned) {
+            g_out[0].warned = 1;
+            warn_id = g_out[0].id; warn_type = g_out[0].type & 0x7F; warn_age = now - g_out[0].queued_ms;
+        }
+    } else {
+        g_st.ev_stalled = 0;
+    }
     LeaveCriticalSection(&g_cs);
+    if (warn_id >= 0) {
+        LOG("rede: aviso — evento pendente id %d (tipo %u) sem ACK ha %u ms (fila %d, rx_expect %u, sessao %08x)",
+            warn_id, warn_type, warn_age, warn_n, s_rx_expect, s_session);
+    }
     if (!cnt) return;
     for (int k = 0, q = sizeof(PkEvt); k < cnt; k++) { pkt[q + 2] &= 0x7F; q += 4 + pkt[q + 3]; }
     hdr(&p->h, PK_EVT); p->count = (uint8_t)cnt;
@@ -479,8 +497,9 @@ int net_event_send(uint8_t type, const void *data, int len)
     EnterCriticalSection(&g_cs);
     if (g_st.state == NET_CONNECTED && g_out_n < EVQ) {
         Ev *e = &g_out[g_out_n++];
-        e->id = g_out_id++; e->type = type; e->len = (uint8_t)len; memcpy(e->data, data, (size_t)len);
-        g_st.ev_tx++; s_ev_dirty = 1; ok = 1;
+        e->id = g_out_id++; e->type = type; e->len = (uint8_t)len; e->warned = 0; e->queued_ms = net_now_ms();
+        memcpy(e->data, data, (size_t)len);
+        g_st.ev_tx++; g_st.ev_pending = (uint16_t)g_out_n; s_ev_dirty = 1; ok = 1;
     }
     LeaveCriticalSection(&g_cs);
     return ok;

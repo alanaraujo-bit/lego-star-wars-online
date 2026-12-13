@@ -62,11 +62,11 @@ static void overlay_text(wchar_t *out, size_t cap)
     wchar_t remote[512] = L"";
     if (ns.state == NET_CONNECTED) {
         if (sv.valid)
-            swprintf(remote, 512, L"remoto (%.2f, %.2f, %.2f) %hs  erro %.2f  btn %x\n%hs  buffer %d ms  rtt %d ms  eventos %u/%u (+%u)\n"
+            swprintf(remote, 512, L"remoto (%.2f, %.2f, %.2f) %hs  erro %.2f  btn %x\n%hs  buffer %d ms  rtt %d ms  eventos %u/%u (+%u%ls)\n"
                      L"personagem P1 %d  P2 %d  remoto %d  %hs\nvida P2 %d  remoto %d  golpes locais ignorados %u\n"
                      L"inimigos: golpes meus %u  do outro %u (sem par %u)  do boneco ignorados %u%hs%hs",
                      sv.s.pos[0], sv.s.pos[1], sv.s.pos[2], sv.applied, sv.err, sv.s.held, sv.join, sv.buffer_ms, ns.rtt_ms,
-                     ns.ev_tx, ns.ev_rx, ns.ev_resent, sv.p1_char, sv.p2_char, sv.s.char_id, sv.chr ? sv.chr : "",
+                     ns.ev_tx, ns.ev_rx, ns.ev_resent, ns.ev_stalled ? L" SEM ACK" : L"", sv.p1_char, sv.p2_char, sv.s.char_id, sv.chr ? sv.chr : "",
                      sv.p2_hp, sv.s.hp, sv.blocked, ntx, nrx, nmiss, nblk, sv.notice[0] ? L"\naviso: " : L"", sv.notice);
         else swprintf(remote, 512, L"remoto: aguardando snapshots  rtt %d ms", ns.rtt_ms);
     }

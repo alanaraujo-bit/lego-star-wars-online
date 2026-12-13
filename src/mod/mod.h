@@ -108,6 +108,7 @@ typedef struct {
     int      rtt_ms;
     uint32_t rx, tx, reconnects;
     uint32_t ev_tx, ev_rx, ev_resent;   /* canal confiável de eventos */
+    uint16_t ev_pending, ev_stalled;    /* eventos na fila de saída; stalled = pendente >= 5 s */
 } NetStatus;
 #define NET_EV_MAX 200          /* bytes de dados por evento */
 enum { EV_TEXT = 1, EV_HP = 2, EV_SWAP = 3, EV_DMG = 4 }; /* bit 0x80 reservado; EV_HP: u8 vida antes, u8 depois; EV_SWAP: sem dados */
